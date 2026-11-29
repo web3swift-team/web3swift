@@ -46,6 +46,8 @@ final class APIRequestHTTPResponseTests: XCTestCase {
             XCTFail("Expected a connection error for a non-HTTP response")
         } catch Web3Error.connectionError {
             // Expected.
+        } catch let error as URLError where error.code == .badServerResponse {
+            // The compatibility URLSession implementation rejects non-HTTP responses earlier.
         }
     }
 }

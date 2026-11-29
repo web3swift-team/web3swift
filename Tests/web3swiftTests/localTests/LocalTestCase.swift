@@ -26,9 +26,11 @@ class LocalTestCase: XCTestCase {
         let writeTX = contract!.createWriteOperation("fallback")!
         writeTX.transaction.from = from
         writeTX.transaction.value = value
-        let policies = Policies(gasLimitPolicy: .manual(78423), gasPricePolicy: .manual(20000000000))
+        var nonce = try await web3.eth.getTransactionCount(for: from, onBlock: .pending)
         for _ in block..<25 {
-            _ = try! await writeTX.writeToChain(password: "", policies: policies, sendRaw: false)
+            let policies = Policies(noncePolicy: .exact(nonce), gasLimitPolicy: .manual(78423), gasPricePolicy: .manual(20000000000))
+            _ = try await writeTX.writeToChain(password: "", policies: policies, sendRaw: false)
+            nonce += 1
         }
     }
 
