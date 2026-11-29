@@ -245,6 +245,11 @@ extension Web3 {
         /// - Parameter string: raw, encoded EIP681 code.
         /// - Returns: parsed EIP681 code or `nil` is something has failed.
         public static func parse(_ string: String) async -> EIP681Code? {
+            await parse(string, ensResolver: defaultENSResolver)
+        }
+
+        /// Parses a payment link using the supplied resolver for ENS address parameters.
+        public static func parse(_ string: String, ensResolver: (String, BigUInt) async -> EthereumAddress?) async -> EIP681Code? {
             guard string.hasPrefix("ethereum:") else { return nil }
             let striped = string.components(separatedBy: "ethereum:")
             guard striped.count == 2 else { return nil }
@@ -296,7 +301,8 @@ extension Web3 {
                           let functionArgument = await parseFunctionArgument(inputType,
                                                                              rawValue.trimmingCharacters(in: .whitespacesAndNewlines),
                                                                              chainID: code.chainID,
-                                                                             inputNumber: inputNumber)
+                                                                             inputNumber: inputNumber,
+                                                                             ensResolver: ensResolver)
                     else { continue }
 
                     inputs.append(functionArgument.argType)
@@ -352,10 +358,19 @@ extension Web3 {
             return code
         }
 
+        private static func defaultENSResolver(_ domain: String, _ chainID: BigUInt) async -> EthereumAddress? {
+            guard let networkID = UInt(exactly: chainID),
+                  let provider = await InfuraProvider(.fromInt(networkID)) else { return nil }
+            let web = Web3(provider: provider)
+            guard let ens = ENS(web3: web) else { return nil }
+            return try? await ens.getAddress(forNode: domain)
+        }
+
         private static func parseFunctionArgument(_ inputType: ABI.Element.ParameterType,
                                                   _ rawValue: String,
                                                   chainID: BigUInt?,
-                                                  inputNumber: Int) async -> FunctionArgument? {
+                                                  inputNumber: Int,
+                                                  ensResolver: (String, BigUInt) async -> EthereumAddress?) async -> FunctionArgument? {
             var nativeValue: Any?
             switch inputType {
             case .address:
@@ -365,16 +380,7 @@ extension Web3 {
                     nativeValue = ethereumAddress
                 case .ensAddress(let ens):
                     guard let chainID = chainID else { return nil }
-                    do {
-                        let web = await Web3(provider: InfuraProvider(.fromInt(UInt(chainID)))!)
-                        let ensModel = ENS(web3: web)
-                        try await ensModel?.setENSResolver(withDomain: ens)
-                        let address = try await ensModel?.getAddress(forNode: ens)
-                        nativeValue = address
-                    } catch {
-                        NSLog("Failed to resolve ENS address (parameter nr \(inputNumber)). Error: \(error.localizedDescription)")
-                        return nil
-                    }
+                    nativeValue = await ensResolver(ens, chainID)
                 }
             case .uint(bits: _):
                 if let val = BigUInt(rawValue, radix: 10) {
@@ -434,7 +440,8 @@ extension Web3 {
                     let intermediateValue = await parseFunctionArgument(type,
                                                                         value,
                                                                         chainID: chainID,
-                                                                        inputNumber: inputNumber)?
+                                                                        inputNumber: inputNumber,
+                                                                        ensResolver: ensResolver)?
                         .parameter
                         .value
                     if let intermediateValue = intermediateValue {
