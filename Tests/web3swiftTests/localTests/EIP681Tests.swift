@@ -81,9 +81,15 @@ class EIP681Tests: XCTestCase {
         XCTAssertEqual(eip681Code.parameters[1].value as? BigUInt, BigUInt(1))
     }
 
+    private func mockENSResolver(_ domain: String, _ chainID: BigUInt) async -> EthereumAddress? {
+        XCTAssertEqual(domain, "somename.eth")
+        XCTAssertEqual(chainID, 1)
+        return EthereumAddress("0xc1ccfb5fc589b83b9e849c6f9b26efc71419898d")
+    }
+
     func testENSParsing() async throws {
         let testAddress = "somename.eth"
-        let eip681Code = await Web3.EIP681CodeParser.parse("ethereum:\(testAddress)@1/transfer?address=somename.eth&uint256=1")
+        let eip681Code = await Web3.EIP681CodeParser.parse("ethereum:\(testAddress)@1/transfer?address=somename.eth&uint256=1", ensResolver: mockENSResolver)
         XCTAssert(eip681Code != nil)
         guard let eip681Code = eip681Code else { return }
         switch eip681Code.targetAddress {
@@ -100,17 +106,15 @@ class EIP681Tests: XCTestCase {
 
         XCTAssertEqual(eip681Code.functionName, "transfer")
         XCTAssertEqual(eip681Code.parameters[0].type, .address)
-        /// `eip681Code.parameters[0].value` is not checked as it's fetched from remote and is unknown.
-        /// `eip681Code.parameters[0].value` must contain some `EthereumAddress`
-        // DO NOT UNCOMMENT, unless you know the exact returned value beforehand.
-        // XCTAssertEqual(eip681Code.parameters[0].value as? String, EthereumAddress(...))
+        XCTAssertEqual(eip681Code.parameters[0].value as? EthereumAddress,
+                       EthereumAddress("0xc1ccfb5fc589b83b9e849c6f9b26efc71419898d"))
         XCTAssertEqual(eip681Code.parameters[1].type, .uint(bits: 256))
         XCTAssertEqual(eip681Code.parameters[1].value as? BigUInt, BigUInt(1))
     }
 
     func testENSParsingWithEncoding() async throws {
         let testAddress = "somename.eth"
-        let eip681Code = await Web3.EIP681CodeParser.parse("ethereum:\(testAddress)@1/transfer?address=somename.eth&uint256=1".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!)
+        let eip681Code = await Web3.EIP681CodeParser.parse("ethereum:\(testAddress)@1/transfer?address=somename.eth&uint256=1".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!, ensResolver: mockENSResolver)
         XCTAssert(eip681Code != nil)
         guard let eip681Code = eip681Code else { return }
         switch eip681Code.targetAddress {
@@ -127,10 +131,8 @@ class EIP681Tests: XCTestCase {
 
         XCTAssertEqual(eip681Code.functionName, "transfer")
         XCTAssertEqual(eip681Code.parameters[0].type, .address)
-        /// `eip681Code.parameters[0].value` is not checked as it's fetched from remote and is unknown.
-        /// `eip681Code.parameters[0].value` must contain some `EthereumAddress`
-        // DO NOT UNCOMMENT, unless you know the exact returned value beforehand.
-        // XCTAssertEqual(eip681Code.parameters[0].value as? String, EthereumAddress(...))
+        XCTAssertEqual(eip681Code.parameters[0].value as? EthereumAddress,
+                       EthereumAddress("0xc1ccfb5fc589b83b9e849c6f9b26efc71419898d"))
         XCTAssertEqual(eip681Code.parameters[1].type, .uint(bits: 256))
         XCTAssertEqual(eip681Code.parameters[1].value as? BigUInt, BigUInt(1))
     }
