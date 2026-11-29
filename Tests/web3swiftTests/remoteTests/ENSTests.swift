@@ -11,6 +11,11 @@ import Web3Core
 // MARK: Works only with network connection
 class ENSTests: XCTestCase {
 
+    private func makeWeb3() async throws -> Web3 {
+        let url = ProcessInfo.processInfo.environment["WEB3SWIFT_ETHEREUM_RPC_URL"] ?? "https://ethereum-rpc.publicnode.com"
+        return try await Web3.new(XCTUnwrap(URL(string: url)))
+    }
+
     func testDomainNormalization() throws {
         let normalizedString = NameHash.normalizeDomainName("Example.ENS")
         XCTAssertEqual(normalizedString, "example.ens")
@@ -23,31 +28,31 @@ class ENSTests: XCTestCase {
     }
 
     func testResolverAddress() async throws {
-        let web3 = try await Web3.InfuraMainnetWeb3(accessToken: Constants.infuraToken)
-        let ens = ENS(web3: web3)
+        let web3 = try await makeWeb3()
+        let ens = try XCTUnwrap(ENS(web3: web3))
         let domain = "somename.eth"
-        let address = try await ens?.registry.getResolver(forDomain: domain).resolverContractAddress
+        let address = try await ens.registry.getResolver(forDomain: domain).resolverContractAddress
 
-        XCTAssertEqual(address?.address.lowercased(), "0x4976fb03c32e5b8cfe2b6ccb31c09ba78ebaba41")
+        XCTAssertEqual(address.address.lowercased(), "0x4976fb03c32e5b8cfe2b6ccb31c09ba78ebaba41")
     }
 
     func testResolver() async throws {
-        let web3 = try await Web3.InfuraMainnetWeb3(accessToken: Constants.infuraToken)
-        let ens = ENS(web3: web3)
+        let web3 = try await makeWeb3()
+        let ens = try XCTUnwrap(ENS(web3: web3))
         let domain = "somename.eth"
-        let address = try await ens?.getAddress(forNode: domain)
-        XCTAssertEqual(address?.address.lowercased(), "0xc1ccfb5fc589b83b9e849c6f9b26efc71419898d")
+        let address = try await ens.getAddress(forNode: domain)
+        XCTAssertEqual(address.address.lowercased(), "0xc1ccfb5fc589b83b9e849c6f9b26efc71419898d")
     }
 
     func testSupportsInterface() async throws {
-        let web3 = try await Web3.InfuraMainnetWeb3(accessToken: Constants.infuraToken)
-        let ens = ENS(web3: web3)
+        let web3 = try await makeWeb3()
+        let ens = try XCTUnwrap(ENS(web3: web3))
         let domain = "somename.eth"
-        let resolver = try await ens?.registry.getResolver(forDomain: domain)
-        let isAddrSupports = try await resolver?.supportsInterface(interfaceID: .addr)
-        let isNameSupports = try await resolver?.supportsInterface(interfaceID: .name)
-        let isABIsupports = try await resolver?.supportsInterface(interfaceID: .ABI)
-        let isPubkeySupports = try await resolver?.supportsInterface(interfaceID: .pubkey)
+        let resolver = try await ens.registry.getResolver(forDomain: domain)
+        let isAddrSupports = try await resolver.supportsInterface(interfaceID: .addr)
+        let isNameSupports = try await resolver.supportsInterface(interfaceID: .name)
+        let isABIsupports = try await resolver.supportsInterface(interfaceID: .ABI)
+        let isPubkeySupports = try await resolver.supportsInterface(interfaceID: .pubkey)
         XCTAssertEqual(isAddrSupports, true)
         XCTAssertEqual(isNameSupports, true)
         XCTAssertEqual(isABIsupports, true)
@@ -55,30 +60,29 @@ class ENSTests: XCTestCase {
     }
 
     func testABI() async throws {
-        let web3 = try await Web3.InfuraMainnetWeb3(accessToken: Constants.infuraToken)
-        let ens = ENS(web3: web3)
+        let web3 = try await makeWeb3()
+        let ens = try XCTUnwrap(ENS(web3: web3))
         let domain = "somename.eth"
-        let resolver = try await ens?.registry.getResolver(forDomain: domain)
-        if let isABIsupported = try await resolver?.supportsInterface(interfaceID: .ABI),
-            isABIsupported {
-            let res = try await resolver?.getContractABI(forNode: domain, contentType: .zlibCompressedJSON)
-            XCTAssert(res?.0 == 0)
-            XCTAssert(res?.1.count == 0)
+        let resolver = try await ens.registry.getResolver(forDomain: domain)
+        if try await resolver.supportsInterface(interfaceID: .ABI) {
+            let res = try await resolver.getContractABI(forNode: domain, contentType: .zlibCompressedJSON)
+            XCTAssert(res.0 == 0)
+            XCTAssert(res.1.count == 0)
         } else {
             XCTFail()
         }
     }
 
     func testOwner() async throws {
-        let web3 = try await Web3.InfuraMainnetWeb3(accessToken: Constants.infuraToken)
-        let ens = ENS(web3: web3)
+        let web3 = try await makeWeb3()
+        let ens = try XCTUnwrap(ENS(web3: web3))
         let domain = "somename.eth"
-        let owner = try await ens?.registry.getOwner(node: domain)
-        XCTAssertEqual("0xc1ccfb5fc589b83b9e849c6f9b26efc71419898d", owner?.address.lowercased())
+        let owner = try await ens.registry.getOwner(node: domain)
+        XCTAssertEqual("0xc1ccfb5fc589b83b9e849c6f9b26efc71419898d", owner.address.lowercased())
     }
 
     func testTTL() async throws {
-        let web3 = try await Web3.InfuraMainnetWeb3(accessToken: Constants.infuraToken)
+        let web3 = try await makeWeb3()
         let ens = try XCTUnwrap(ENS(web3: web3))
         let domain = "somename.eth"
         let ttl = try await ens.registry.getTTL(node: domain)
@@ -86,21 +90,21 @@ class ENSTests: XCTestCase {
     }
 
     func testGetAddress() async throws {
-        let web3 = try await Web3.InfuraMainnetWeb3(accessToken: Constants.infuraToken)
-        let ens = ENS(web3: web3)
+        let web3 = try await makeWeb3()
+        let ens = try XCTUnwrap(ENS(web3: web3))
         let domain = "somename.eth"
-        let resolver = try await ens?.registry.getResolver(forDomain: domain)
-        let address = try await resolver?.getAddress(forNode: domain)
-        XCTAssertEqual(address?.address.lowercased(), "0xc1ccfb5fc589b83b9e849c6f9b26efc71419898d")
+        let resolver = try await ens.registry.getResolver(forDomain: domain)
+        let address = try await resolver.getAddress(forNode: domain)
+        XCTAssertEqual(address.address.lowercased(), "0xc1ccfb5fc589b83b9e849c6f9b26efc71419898d")
     }
 
     func testGetPubkey() async throws {
-        let web3 = try await Web3.InfuraMainnetWeb3(accessToken: Constants.infuraToken)
-        let ens = ENS(web3: web3)
+        let web3 = try await makeWeb3()
+        let ens = try XCTUnwrap(ENS(web3: web3))
         let domain = "somename.eth"
-        let resolver = try await ens?.registry.getResolver(forDomain: domain)
-        let pubkey = try await resolver?.getPublicKey(forNode: domain)
-        XCTAssert(pubkey?.x == "0x0000000000000000000000000000000000000000000000000000000000000000")
-        XCTAssert(pubkey?.y == "0x0000000000000000000000000000000000000000000000000000000000000000")
+        let resolver = try await ens.registry.getResolver(forDomain: domain)
+        let pubkey = try await resolver.getPublicKey(forNode: domain)
+        XCTAssert(pubkey.x == "0x0000000000000000000000000000000000000000000000000000000000000000")
+        XCTAssert(pubkey.y == "0x0000000000000000000000000000000000000000000000000000000000000000")
     }
 }
