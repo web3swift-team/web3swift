@@ -26,20 +26,27 @@ class BasicLocalNodeTests: LocalTestCase {
         deployTx.transaction.from = allAddresses[0]
         let policies = Policies(gasLimitPolicy: .manual(3000000))
         let result = try await deployTx.writeToChain(password: "web3swift", policies: policies, sendRaw: false)
-        let txHash = result.hash.stripHexPrefix()
+        let txHash = try XCTUnwrap(Data.fromHex(result.hash.stripHexPrefix()))
 
-        while true {
-            let receipt = try await web3.eth.transactionReceipt(Data.fromHex(txHash)!)
-            switch receipt.status {
-            case .notYetProcessed:
-                continue
-            case .failed:
-                XCTFail("Failed to deploy a contract!")
-            case .ok:
-                XCTAssertNotNil(receipt.contractAddress)
-                return
+        for _ in 0..<30 {
+            do {
+                let receipt = try await web3.eth.transactionReceipt(txHash)
+                switch receipt.status {
+                case .notYetProcessed:
+                    break
+                case .failed:
+                    XCTFail("Failed to deploy a contract!")
+                    return
+                case .ok:
+                    XCTAssertNotNil(receipt.contractAddress)
+                    return
+                }
+            } catch DecodingError.valueNotFound(_, let context) where context.codingPath.last?.stringValue == "result" {
+                // Anvil can return a null receipt briefly while mining the transaction.
             }
+            try await Task.sleep(nanoseconds: 100_000_000)
         }
+        XCTFail("Timed out waiting for the deployment receipt")
     }
 
     func testEthSendExampleWithRemoteSigning() async throws {
