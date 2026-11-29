@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.3.4
+
+- Document installation of the final CocoaPods release directly from its Git tag, so it can be used independently of trunk availability. Version 3.3.3 was tagged during release preparation but could not be published to trunk.
+
+## 3.3.3
+
+- Restore CocoaPods compatibility using CSecp256k1 and a new `web3swift-Core` pod exporting the `Web3Core` module. CocoaPods consumers updating from 3.1.2 also receive changes from the intervening 3.x releases. Remove direct dependencies on the old `Web3Core` pod to avoid duplicate modules. Future releases will be SPM-only.
+- Fix HTTP response handling for current Xcode SDKs.
+- Fix byte conversions used by CocoaPods builds with current Swift SDKs.
+- Document the BigInt deployment target adjustment required for CocoaPods builds.
+- Validate ABI integer widths and preserve encoding failures and signed values.
+- Remove wallet secret logging from the example app and update deprecated ABI selector calls.
+
 ## [2.6.5](https://github.com/skywinder/web3swift/tree/2.6.5) (2022-05-26)
 
 - correct the decoding key for from in transactionOptions by @mloit in #570
