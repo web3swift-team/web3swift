@@ -1,6 +1,6 @@
 Pod::Spec.new do |spec|
     spec.name = 'web3swift'
-    spec.version = '3.3.3'
+    spec.version = '3.3.4'
     spec.ios.deployment_target = '13.0'
     spec.osx.deployment_target = '10.15'
     spec.license = { :type => 'Apache License 2.0', :file => 'LICENSE.md' }
@@ -12,5 +12,5 @@ Pod::Spec.new do |spec|
     spec.source_files = 'Sources/web3swift/**/*.swift'
     spec.resource_bundle = { 'Browser' => 'Sources/web3swift/Browser/*.js' }
     spec.frameworks = 'CoreImage'
-    spec.dependency 'web3swift-Core', '= 3.3.3'
+    spec.dependency 'web3swift-Core', '= 3.3.4'
 end

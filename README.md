@@ -71,7 +71,7 @@ Swift Package Manager (SPM) is the supported way to install current and future r
 Once you have your Swift package set up, adding `web3swift` as a dependency is as easy as adding it to the `dependencies` value of your `Package.swift`.
 ```swift
 dependencies: [
-    .package(url: "https://github.com/web3swift-team/web3swift.git", from: "3.3.3")
+    .package(url: "https://github.com/web3swift-team/web3swift.git", from: "3.3.4")
 ]
 ```
 
@@ -90,7 +90,7 @@ import Web3Core
 
 ### CocoaPods (final release)
 
-Version **3.3.3 is the final CocoaPods release**. Future features, fixes, and releases will be distributed through Swift Package Manager only. Existing CocoaPods users can remain on 3.3.3 while planning their migration.
+Version **3.3.4 is the final CocoaPods release**. Future features, fixes, and releases will be distributed through Swift Package Manager only. Existing CocoaPods users can remain on 3.3.4 while planning their migration. The following configuration installs both pods directly from the release tag, independently of the CocoaPods trunk registry:
 
 [CocoaPods](http://cocoapods.org) is a dependency manager for Cocoa projects. You can install it with the following command:
 
@@ -106,7 +106,8 @@ platform :ios, '13.0'
 
 target '<Your Target Name>' do
     use_frameworks!
-    pod 'web3swift', '3.3.3'
+    pod 'web3swift-Core', :git => 'https://github.com/web3swift-team/web3swift.git', :tag => '3.3.4'
+    pod 'web3swift', :git => 'https://github.com/web3swift-team/web3swift.git', :tag => '3.3.4'
 end
 
 # BigInt 5.2.0 declares macOS 10.9 even though its Data APIs require 10.10.

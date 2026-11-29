@@ -1,8 +1,12 @@
 # Changelog
 
+## 3.3.4
+
+- Document installation of the final CocoaPods release directly from its Git tag, so it can be used independently of trunk availability. Version 3.3.3 was tagged during release preparation but could not be published to trunk.
+
 ## 3.3.3
 
-- Publish the final CocoaPods release using CSecp256k1 and a new `web3swift-Core` pod exporting the `Web3Core` module. CocoaPods consumers updating from 3.1.2 also receive changes from the intervening 3.x releases. Remove direct dependencies on the old `Web3Core` pod to avoid duplicate modules. Future releases will be SPM-only.
+- Restore CocoaPods compatibility using CSecp256k1 and a new `web3swift-Core` pod exporting the `Web3Core` module. CocoaPods consumers updating from 3.1.2 also receive changes from the intervening 3.x releases. Remove direct dependencies on the old `Web3Core` pod to avoid duplicate modules. Future releases will be SPM-only.
 - Fix HTTP response handling for current Xcode SDKs.
 - Fix byte conversions used by CocoaPods builds with current Swift SDKs.
 - Document the BigInt deployment target adjustment required for CocoaPods builds.

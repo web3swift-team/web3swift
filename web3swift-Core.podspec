@@ -1,7 +1,7 @@
 Pod::Spec.new do |spec|
     spec.name = 'web3swift-Core'
     spec.module_name = 'Web3Core'
-    spec.version = '3.3.3'
+    spec.version = '3.3.4'
     spec.ios.deployment_target = '13.0'
     spec.osx.deployment_target = '10.15'
     spec.license = { :type => 'Apache License 2.0', :file => 'LICENSE.md' }

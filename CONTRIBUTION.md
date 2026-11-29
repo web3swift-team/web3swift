@@ -9,7 +9,7 @@ So in the `1.0.0` version, each position means the following:
 Discuss significant changes in an issue or pull request before implementation, and identify urgent fixes clearly.
 
 ## Distribution and future releases
-Swift Package Manager is the supported distribution method for new development and releases. CocoaPods 3.3.3 is the final CocoaPods release; do not publish future pod versions. Keep the 3.3.3 tag available for existing installations. Update `Package.swift`, the changelog, and tests when changing dependencies or public behavior, and tag the reviewed release commit for SPM consumers.
+Swift Package Manager is the supported distribution method for new development and releases. CocoaPods 3.3.4 is the final CocoaPods release; do not publish future pod versions. Keep the 3.3.4 tag available for existing installations. Update `Package.swift`, the changelog, and tests when changing dependencies or public behavior, and tag the reviewed release commit for SPM consumers.
 
 ## Choosing a task
 Please take it from the [roadmap](https://hackmd.io/G5znP3xAQY-BVc1X8Y1jSg) or from the [opened issues](https://github.com/skywinder/web3swift/issues?q=is:issue+is:open+sort:updated-desc "").
@@ -40,7 +40,7 @@ Please add any files unused due build process to `excludeFiles` array in `Packag
 Please do not forget to add & remove all new or dropped files and dependencies in carthage `.xcodeproj` file if you’re working with project anywhere but carthage project.
 
 ### CocoaPods
-The 3.3.3 podspecs and their tests document the final CocoaPods release. Future changes and releases do not require CocoaPods support.
+The 3.3.4 podspecs and their tests document the final CocoaPods release. Future changes and releases do not require CocoaPods support.
 
 ### GitHub actions
 You’re able to use our github actions checks in your fork without needing to make PR to this repo. To get that just add your branch name to the branch list in file on path `.github/actions/ci.yml` to let the magic happening like follow:
