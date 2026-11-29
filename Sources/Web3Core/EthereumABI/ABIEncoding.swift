@@ -291,7 +291,7 @@ public struct ABIEncoder {
                     var toReturn = Data()
                     for i in 0 ..< val.count {
                         let enc = encodeSingleType(type: subType, value: val[i])
-                        guard let encoding = enc else {break}
+                        guard let encoding = enc else { return nil }
                         toReturn.append(encoding)
                     }
                     let total = lengthEncoding + toReturn
@@ -338,7 +338,7 @@ public struct ABIEncoder {
                     var toReturn = Data()
                     for i in 0 ..< val.count {
                         let enc = encodeSingleType(type: subType, value: val[i])
-                        guard let encoding = enc else {break}
+                        guard let encoding = enc else { return nil }
                         toReturn.append(encoding)
                     }
                     let total = toReturn
