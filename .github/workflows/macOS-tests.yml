@@ -44,9 +44,8 @@ jobs:
           swiftlint --quiet
       - name: Install Foundry (includes anvil EVM)
         run: |
-          curl -L https://foundry.paradigm.xyz | bash
-          source ~/.bashrc
-          foundryup
+          curl -fsSL https://foundry.paradigm.xyz | bash
+          ~/.foundry/bin/foundryup
       - name: Start anvil in background
         run: ~/.foundry/bin/anvil -q &
       - name: Resolve dependencies
