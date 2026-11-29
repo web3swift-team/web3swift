@@ -1,0 +1,15 @@
+name: CocoaPods
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test cryptography through CocoaPods
+        run: pod lib lint web3swift-Core.podspec --platforms=macos --test-specs=CryptoTests --allow-warnings
+      - name: Validate iOS and macOS integration
+        run: pod lib lint web3swift.podspec --include-podspecs=web3swift-Core.podspec --platforms=ios,macos --allow-warnings

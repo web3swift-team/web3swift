@@ -111,7 +111,9 @@ Then, run the following command:
 $ pod install
 ```
 
-> **WARNING**: CocoaPods is a powerful tool for managing dependencies in iOS development, but it also has some limitations that preventing us of providing first class support there. We highly recommend using SPM first as using CocoaPods will delay new updates and bug fixes being delivered to you.
+The `web3swift` pod depends on `web3swift-Core`, which provides the `Web3Core` module. When upgrading from an older version, remove direct dependencies on the old `Web3Core` pod to avoid duplicate modules.
+
+> Swift Package Manager is the recommended installation method. CocoaPods trunk is scheduled to become read-only on December 2, 2026; existing releases will remain available, but new releases will require another distribution method. See the [CocoaPods announcement](https://blog.cocoapods.org/CocoaPods-Specs-Repo/).
 
 ### Send Ether
 ```swift
@@ -161,8 +163,8 @@ swift build
 
 ## Requirements
 - iOS 13.0 / macOS 10.15
-- Xcode 12.5
-- Swift 5.5
+- Xcode 15.0
+- Swift 5.9
 
 ## Documentation
 Documentation is under construction👷🏻👷🏼‍♀️. We’re trying our best to comment all public API as detailed as we can, but the end it still far to come. But in one of the nearest minor updates we’ll bring DocC support of already done amount of docs. And your PR in such are more than welcome.

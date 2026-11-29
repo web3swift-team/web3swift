@@ -4,7 +4,11 @@
 //
 
 import Foundation
+#if COCOAPODS
+import CSecp256k1
+#else
 import secp256k1
+#endif
 
 public struct SECP256K1 {
     public struct UnmarshaledSignature {
