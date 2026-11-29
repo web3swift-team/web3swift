@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.3.3 (unreleased)
+## 3.3.3
 
 - Restore CocoaPods support using the CSecp256k1 C bindings and a new `web3swift-Core` pod exporting the `Web3Core` module. CocoaPods consumers updating from 3.1.2 also receive changes from the intervening 3.x releases. Remove direct dependencies on the old `Web3Core` pod to avoid duplicate modules.
 - Fix HTTP response handling for current Xcode SDKs.
