@@ -65,17 +65,19 @@
 
 ## Installation
 
-### Swift Package (Recommended)
-The [Swift Package Manager](https://swift.org/package-manager/ "") is a tool for automating the distribution of Swift code that is well integrated with Swift build system.
+### Swift Package Manager
+Swift Package Manager (SPM) is the supported way to install current and future releases. In Xcode, choose **File → Add Package Dependencies**, enter `https://github.com/web3swift-team/web3swift.git`, select a version, and add the `web3swift` product to your app target.
 
 Once you have your Swift package set up, adding `web3swift` as a dependency is as easy as adding it to the `dependencies` value of your `Package.swift`.
 ```swift
 dependencies: [
-    .package(url: "https://github.com/web3swift-team/web3swift.git", .upToNextMajor(from: "3.0.0"))
+    .package(url: "https://github.com/web3swift-team/web3swift.git", from: "3.3.3")
 ]
 ```
 
-Or if your project is not a package follow these guidelines on [how to add a Swift Package to your Xcode project](https://developer.apple.com/documentation/xcode/adding-package-dependencies-to-your-app).
+Add `.product(name: "web3swift", package: "web3swift")` to your target's dependencies. See Apple's [Xcode package guide](https://developer.apple.com/documentation/xcode/adding-package-dependencies-to-your-app).
+
+To migrate an existing CocoaPods project, remove `web3swift` and any direct `Web3Core` dependency from the Podfile, run `pod install`, and add the SPM package as described above. Keep other pods in the Podfile if the app still needs them. The Swift imports remain `web3swift` and `Web3Core`. Check other dependencies for a transitive dependency on the old `Web3Core` pod to avoid duplicate modules.
 
 
 ## Example usage
@@ -86,7 +88,9 @@ import web3swift
 import Web3Core
 ```
 
-### CocoaPods
+### CocoaPods (final release)
+
+Version **3.3.3 is the final CocoaPods release**. Future features, fixes, and releases will be distributed through Swift Package Manager only. Existing CocoaPods users can remain on 3.3.3 while planning their migration.
 
 [CocoaPods](http://cocoapods.org) is a dependency manager for Cocoa projects. You can install it with the following command:
 
@@ -102,7 +106,7 @@ platform :ios, '13.0'
 
 target '<Your Target Name>' do
     use_frameworks!
-    pod 'web3swift'
+    pod 'web3swift', '3.3.3'
 end
 
 # BigInt 5.2.0 declares macOS 10.9 even though its Data APIs require 10.10.
@@ -124,7 +128,7 @@ $ pod install
 
 The `web3swift` pod depends on `web3swift-Core`, which provides the `Web3Core` module. When upgrading from an older version, remove direct dependencies on the old `Web3Core` pod to avoid duplicate modules.
 
-> Swift Package Manager is the recommended installation method. CocoaPods trunk is scheduled to become read-only on December 2, 2026; existing releases will remain available, but new releases will require another distribution method. See the [CocoaPods announcement](https://blog.cocoapods.org/CocoaPods-Specs-Repo/).
+> CocoaPods trunk is scheduled to become read-only on December 2, 2026. Existing releases are expected to remain available. See the [CocoaPods announcement](https://blog.cocoapods.org/CocoaPods-Specs-Repo/).
 
 ### Send Ether
 ```swift
