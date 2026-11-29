@@ -14,6 +14,30 @@ import BigInt
 
 class ABIEncoderTest: XCTestCase {
 
+    func testIntegerWidthBounds() {
+        for bits: UInt64 in [8, 256] {
+            let unsignedLimit = BigUInt(1) << Int(bits)
+            let signedLimit = BigInt(1) << Int(bits - 1)
+            let uintType = ABI.Element.ParameterType.uint(bits: bits)
+            let intType = ABI.Element.ParameterType.int(bits: bits)
+
+            XCTAssertNotNil(ABIEncoder.encodeSingleType(type: uintType, value: BigUInt(0)))
+            XCTAssertNotNil(ABIEncoder.encodeSingleType(type: uintType, value: unsignedLimit - 1))
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: uintType, value: unsignedLimit))
+            XCTAssertNotNil(ABIEncoder.encodeSingleType(type: intType, value: -signedLimit))
+            XCTAssertNotNil(ABIEncoder.encodeSingleType(type: intType, value: signedLimit - 1))
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: intType, value: -signedLimit - 1))
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: intType, value: signedLimit))
+        }
+        XCTAssertEqual(ABIEncoder.encodeSingleType(type: .int(bits: 8), value: -128)?.toHexString(),
+                       String(repeating: "ff", count: 31) + "80")
+        for bits: UInt64 in [0, 7, 257, 264] {
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: .uint(bits: bits), value: 0))
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: .int(bits: bits), value: 0))
+        }
+        XCTAssertNil(ABIEncoder.encode(types: [.uint(bits: 8)], values: [256]))
+    }
+
     func testEncodeInt() {
         XCTAssertEqual(ABIEncoder.encodeSingleType(type: .int(bits: 32), value: -10 as AnyObject)?.toHexString(), "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6")
         XCTAssertEqual(ABIEncoder.encodeSingleType(type: .int(bits: 32), value: 10 as AnyObject)?.toHexString(), "000000000000000000000000000000000000000000000000000000000000000a")
