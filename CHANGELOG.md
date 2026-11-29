@@ -6,6 +6,8 @@
 - Fix HTTP response handling for current Xcode SDKs.
 - Fix byte conversions used by CocoaPods builds with current Swift SDKs.
 - Document the BigInt deployment target adjustment required for CocoaPods builds.
+- Validate ABI integer widths and preserve encoding failures and signed values.
+- Remove wallet secret logging from the example app and update deprecated ABI selector calls.
 
 ## [2.6.5](https://github.com/skywinder/web3swift/tree/2.6.5) (2022-05-26)
 
