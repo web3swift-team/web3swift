@@ -1,4 +1,4 @@
-name: "macOS 13"
+name: "Swift Package Manager"
 
 on:
   push:
@@ -23,12 +23,12 @@ on:
       - develop-4.0
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_15.2.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
 
 jobs:
   spm:
-    name: Swift Package Manager 5.9
-    runs-on: macos-13
+    name: Swift Package Manager
+    runs-on: macos-15
     concurrency:
       group: spm-${{ github.run_id }}
       cancel-in-progress: false
