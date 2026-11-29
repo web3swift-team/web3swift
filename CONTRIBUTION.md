@@ -27,7 +27,7 @@ Please take it from the [roadmap](https://hackmd.io/G5znP3xAQY-BVc1X8Y1jSg) or f
 3. Choose one of the two directory to add test case:
 	* `localTests` — tests which could be ran without needing to connecting to real Ethereum network.
 	* `remoteTests` — tests which needing connection to real Ethereum network to be ran.
-4. Run `swift test` for the affected tests. Some integration tests require a local Ethereum node; remote tests need network access and configured providers.
+4. Run `swift test` for the affected tests. Some integration tests require a local Ethereum node; remote tests need network access and configured providers. CI runs local tests for pull requests; run the Swift Package Manager workflow manually to include the remote suite.
 
 ## Hacks & tricks & magic
 ### TestPlans
