@@ -14,6 +14,62 @@ import BigInt
 
 class ABIEncoderTest: XCTestCase {
 
+    func testIntegerArrayEncodingRejectsInvalidElements() {
+        let uint8 = ABI.Element.ParameterType.uint(bits: 8)
+        let dynamic = ABI.Element.ParameterType.array(type: uint8, length: 0)
+        let fixed = ABI.Element.ParameterType.array(type: uint8, length: 3)
+        let nested = ABI.Element.ParameterType.array(type: fixed, length: 0)
+
+        for values in [[256, 1, 2], [1, 256, 2], [1, 2, 256]] {
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: dynamic, value: values))
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: fixed, value: values))
+            XCTAssertNil(ABIEncoder.encode(types: [dynamic, uint8], values: [values, 42]))
+        }
+        XCTAssertNil(ABIEncoder.encodeSingleType(type: nested, value: [[1, 2, 3], [1, 256, 2]]))
+        XCTAssertNotNil(ABIEncoder.encodeSingleType(type: dynamic, value: [1, 2, 255]))
+        XCTAssertNotNil(ABIEncoder.encodeSingleType(type: fixed, value: [1, 2, 255]))
+    }
+
+    func testNegativeIntegerEncodingPreservesLeadingZeroBytes() {
+        let examples: [(Int, String)] = [
+            (-1, "ffffffffffffffff"), (-128, "ffffffffffffff80"),
+            (-129, "ffffffffffffff7f"), (-256, "ffffffffffffff00"),
+            (-65535, "ffffffffffff0001"), (-65536, "ffffffffffff0000"),
+            (-16777215, "ffffffffff000001")
+        ]
+        for (value, suffix) in examples {
+            let encoded = ABIEncoder.encodeSingleType(type: .int(bits: 256), value: value)
+            XCTAssertEqual(encoded?.toHexString(), String(repeating: "ff", count: 24) + suffix, "\(value)")
+        }
+        let min256 = -(BigInt(1) << 255)
+        XCTAssertEqual(ABIEncoder.encodeSingleType(type: .int(bits: 256), value: min256)?.toHexString(),
+                       "80" + String(repeating: "00", count: 31))
+    }
+
+    func testIntegerWidthBounds() {
+        for bits: UInt64 in [8, 256] {
+            let unsignedLimit = BigUInt(1) << Int(bits)
+            let signedLimit = BigInt(1) << Int(bits - 1)
+            let uintType = ABI.Element.ParameterType.uint(bits: bits)
+            let intType = ABI.Element.ParameterType.int(bits: bits)
+
+            XCTAssertNotNil(ABIEncoder.encodeSingleType(type: uintType, value: BigUInt(0)))
+            XCTAssertNotNil(ABIEncoder.encodeSingleType(type: uintType, value: unsignedLimit - 1))
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: uintType, value: unsignedLimit))
+            XCTAssertNotNil(ABIEncoder.encodeSingleType(type: intType, value: -signedLimit))
+            XCTAssertNotNil(ABIEncoder.encodeSingleType(type: intType, value: signedLimit - 1))
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: intType, value: -signedLimit - 1))
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: intType, value: signedLimit))
+        }
+        XCTAssertEqual(ABIEncoder.encodeSingleType(type: .int(bits: 8), value: -128)?.toHexString(),
+                       String(repeating: "ff", count: 31) + "80")
+        for bits: UInt64 in [0, 7, 257, 264] {
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: .uint(bits: bits), value: 0))
+            XCTAssertNil(ABIEncoder.encodeSingleType(type: .int(bits: bits), value: 0))
+        }
+        XCTAssertNil(ABIEncoder.encode(types: [.uint(bits: 8)], values: [256]))
+    }
+
     func testEncodeInt() {
         XCTAssertEqual(ABIEncoder.encodeSingleType(type: .int(bits: 32), value: -10 as AnyObject)?.toHexString(), "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6")
         XCTAssertEqual(ABIEncoder.encodeSingleType(type: .int(bits: 32), value: 10 as AnyObject)?.toHexString(), "000000000000000000000000000000000000000000000000000000000000000a")
@@ -122,7 +178,7 @@ class ABIEncoderTest: XCTestCase {
                                                        constant: false,
                                                        payable: false)
         let encodedFunction = functionWithNoInput.encodeParameters([])
-        XCTAssertTrue(functionWithNoInput.methodEncoding == encodedFunction)
+        XCTAssertTrue(functionWithNoInput.selectorEncoded == encodedFunction)
         XCTAssertTrue("0xe16b4a9b" == encodedFunction?.toHexString().addHexPrefix().lowercased())
     }
 

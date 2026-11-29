@@ -50,7 +50,9 @@ extension BigInt {
             let serializedLength = self.magnitude.serialize().count
             let MAX = BigUInt(1) << (serializedLength*8)
             let twoComplement = MAX - self.magnitude
-            return twoComplement.serialize()
+            let bytes = twoComplement.serialize()
+            // Preserve leading zero bytes before sign-extending the result.
+            return Data(repeating: 0, count: serializedLength - bytes.count) + bytes
         }
     }
 }
