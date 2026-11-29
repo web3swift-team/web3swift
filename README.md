@@ -101,7 +101,7 @@ $ sudo gem install cocoapods
 To integrate web3swift into your Xcode project using CocoaPods, specify it in your `Podfile`:
 
 ```ruby
-source 'https://github.com/CocoaPods/Specs.git'
+source 'https://cdn.cocoapods.org/'
 platform :ios, '13.0'
 
 target '<Your Target Name>' do

@@ -40,7 +40,7 @@ Please add any files unused due build process to `excludeFiles` array in `Packag
 Please do not forget to add & remove all new or dropped files and dependencies in carthage `.xcodeproj` file if you’re working with project anywhere but carthage project.
 
 ### CocoaPods
-The 3.3.4 podspecs and their tests document the final CocoaPods release. Future changes and releases do not require CocoaPods support.
+The 3.3.4 podspecs and their tests document the final CocoaPods release. Future changes and releases do not require CocoaPods support. The historical CocoaPods workflow is available for manual runs only.
 
 ### GitHub actions
 You’re able to use our github actions checks in your fork without needing to make PR to this repo. To get that just add your branch name to the branch list in file on path `.github/actions/ci.yml` to let the magic happening like follow:
