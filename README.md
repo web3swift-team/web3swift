@@ -104,6 +104,17 @@ target '<Your Target Name>' do
     use_frameworks!
     pod 'web3swift'
 end
+
+# BigInt 5.2.0 declares macOS 10.9 even though its Data APIs require 10.10.
+# Build the pod for the minimum platforms supported by web3swift.
+post_install do |installer|
+    installer.pods_project.targets.select { |target| target.name == 'BigInt' }.each do |target|
+        target.build_configurations.each do |config|
+            config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
+            config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '10.15'
+        end
+    end
+end
 ```
 
 Then, run the following command:

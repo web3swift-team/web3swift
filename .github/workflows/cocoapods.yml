@@ -7,6 +7,8 @@ on:
 jobs:
   validate:
     runs-on: macos-15
+    env:
+      XCODE_XCCONFIG_FILE: ${{ github.workspace }}/.github/cocoapods-validation.xcconfig
     steps:
       - uses: actions/checkout@v4
       - name: Test cryptography through CocoaPods

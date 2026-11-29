@@ -5,6 +5,7 @@
 - Restore CocoaPods support using the CSecp256k1 C bindings and a new `web3swift-Core` pod exporting the `Web3Core` module. CocoaPods consumers updating from 3.1.2 also receive changes from the intervening 3.x releases. Remove direct dependencies on the old `Web3Core` pod to avoid duplicate modules.
 - Fix HTTP response handling for current Xcode SDKs.
 - Fix byte conversions used by CocoaPods builds with current Swift SDKs.
+- Document the BigInt deployment target adjustment required for CocoaPods builds.
 
 ## [2.6.5](https://github.com/skywinder/web3swift/tree/2.6.5) (2022-05-26)
 
