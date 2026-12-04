@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 3.4.0
 
-- Keep secp256k1 public-key buffers alive during C calls and validate recoverable signature input before passing it to the C library.
+- Use Etherscan API V2 for Ethereum mainnet transaction history and distinguish service errors from an empty history. [#924](https://github.com/web3swift-team/web3swift/pull/924)
+- Allow apps to supply an ENS resolver for EIP-681 address arguments. Live ENS tests support a configurable Ethereum mainnet RPC endpoint. [#924](https://github.com/web3swift-team/web3swift/pull/924)
+- Keep public-key buffers alive while libsecp256k1 combines keys. Validate recovery IDs before calling C and handle signatures passed as slices of Swift Data. [#927](https://github.com/web3swift-team/web3swift/pull/927)
+- Install this release through Swift Package Manager. The final CocoaPods version is [3.3.4](https://github.com/web3swift-team/web3swift/tree/3.3.4).
 
 ## 3.3.4
 
