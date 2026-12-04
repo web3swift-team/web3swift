@@ -56,35 +56,26 @@ extension SECP256K1 {
     }
 
     public static func combineSerializedPublicKeys(keys: [Data], outputCompressed: Bool = false) -> Data? {
-        let numToCombine = keys.count
-        guard let context = context, numToCombine >= 1 else { return nil }
-        var storage = ContiguousArray<secp256k1_pubkey>()
-        let arrayOfPointers = UnsafeMutablePointer< UnsafePointer<secp256k1_pubkey>? >.allocate(capacity: numToCombine)
-        defer {
-            arrayOfPointers.deinitialize(count: numToCombine)
-            arrayOfPointers.deallocate()
+        guard let context = context, !keys.isEmpty else { return nil }
+        var parsedKeys: [secp256k1_pubkey] = []
+        parsedKeys.reserveCapacity(keys.count)
+        for key in keys {
+            guard let publicKey = parsePublicKey(serializedKey: key) else { return nil }
+            parsedKeys.append(publicKey)
         }
-        for i in 0 ..< numToCombine {
-            let key = keys[i]
-            guard let pubkey = SECP256K1.parsePublicKey(serializedKey: key) else { return nil }
-            storage.append(pubkey)
-        }
-        for i in 0 ..< numToCombine {
-            withUnsafePointer(to: &storage[i]) { ptr -> Void in
-                arrayOfPointers.advanced(by: i).pointee = ptr
+
+        var combinedKey = secp256k1_pubkey()
+        // Borrow both buffers through the C call so the key pointers stay valid.
+        let result = parsedKeys.withUnsafeBufferPointer { keys in
+            guard let baseAddress = keys.baseAddress else { return Int32(0) }
+            let keyPointers: [UnsafePointer<secp256k1_pubkey>?] = keys.indices.map { baseAddress.advanced(by: $0) }
+            return keyPointers.withUnsafeBufferPointer { pointers in
+                guard let pointerArray = pointers.baseAddress else { return Int32(0) }
+                return secp256k1_ec_pubkey_combine(context, &combinedKey, pointerArray, pointers.count)
             }
         }
-        let immutablePointer = UnsafePointer(arrayOfPointers)
-        var publicKey: secp256k1_pubkey = secp256k1_pubkey()
-        let result = withUnsafeMutablePointer(to: &publicKey) { (pubKeyPtr: UnsafeMutablePointer<secp256k1_pubkey>) -> Int32 in
-            let res = secp256k1_ec_pubkey_combine(context, pubKeyPtr, immutablePointer, numToCombine)
-            return res
-        }
-        if result == 0 {
-            return nil
-        }
-        let serializedKey = SECP256K1.serializePublicKey(publicKey: &publicKey, compressed: outputCompressed)
-        return serializedKey
+        guard result == 1 else { return nil }
+        return serializePublicKey(publicKey: &combinedKey, compressed: outputCompressed)
     }
 
     internal static func recoverPublicKey(hash: Data, recoverableSignature: inout secp256k1_ecdsa_recoverable_signature) -> secp256k1_pubkey? {
@@ -182,32 +173,22 @@ extension SECP256K1 {
     }
 
     public static func parseSignature(signature: Data) -> secp256k1_ecdsa_recoverable_signature? {
-        guard let context = context, signature.count == 65 else { return nil }
-        var recoverableSignature: secp256k1_ecdsa_recoverable_signature = secp256k1_ecdsa_recoverable_signature()
-        let serializedSignature = Data(signature[0..<64])
-        var v = Int32(signature[64])
-        if v >= 27 && v <= 30 {
-            v -= 27
-        } else if v >= 31 && v <= 34 {
-            v -= 31
-        } else if v >= 35 && v <= 38 {
-            v -= 35
+        guard let context = context, signature.count == 65, let v = signature.last else { return nil }
+        let recoveryID: Int32
+        switch v {
+        case 0...3: recoveryID = Int32(v)
+        case 27...30: recoveryID = Int32(v - 27)
+        case 31...34: recoveryID = Int32(v - 31)
+        case 35...38: recoveryID = Int32(v - 35)
+        default: return nil
         }
-        let result = serializedSignature.withUnsafeBytes { (rawBufferPtr: UnsafeRawBufferPointer) -> Int32? in
-            if let rawPtr = rawBufferPtr.baseAddress, rawBufferPtr.count > 0 {
-                let ptr = rawPtr.assumingMemoryBound(to: UInt8.self)
-                return withUnsafeMutablePointer(to: &recoverableSignature) { (signaturePointer: UnsafeMutablePointer<secp256k1_ecdsa_recoverable_signature>) -> Int32 in
-                    let res = secp256k1_ecdsa_recoverable_signature_parse_compact(context, signaturePointer, ptr, v)
-                    return res
-                }
-            } else {
-                return nil
-            }
+
+        var recoverableSignature = secp256k1_ecdsa_recoverable_signature()
+        let result = signature.withUnsafeBytes { bytes in
+            guard let compactSignature = bytes.bindMemory(to: UInt8.self).baseAddress else { return Int32(0) }
+            return secp256k1_ecdsa_recoverable_signature_parse_compact(context, &recoverableSignature, compactSignature, recoveryID)
         }
-        guard let res = result, res != 0 else {
-            return nil
-        }
-        return recoverableSignature
+        return result == 1 ? recoverableSignature : nil
     }
 
     internal static func serializeSignature(recoverableSignature: inout secp256k1_ecdsa_recoverable_signature) -> Data? {
@@ -319,10 +300,9 @@ extension SECP256K1 {
     }
 
     public static func unmarshalSignature(signatureData: Data) -> UnmarshaledSignature? {
-        if signatureData.count != 65 { return nil }
-        let v = signatureData[64]
-        let r = Data(signatureData[0..<32])
-        let s = Data(signatureData[32..<64])
+        guard signatureData.count == 65, let v = signatureData.last else { return nil }
+        let r = Data(signatureData.prefix(32))
+        let s = Data(signatureData.dropFirst(32).prefix(32))
         return UnmarshaledSignature(v: v, r: r, s: s)
     }
 
