@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9.0
+// swift-tools-version: 6.1
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
@@ -14,16 +14,20 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/attaswift/BigInt.git", .upToNextMinor(from: "5.4.0")),
         .package(url: "https://github.com/krzyzanowskim/CryptoSwift.git", from: "1.5.1"),
-        .package(name: "secp256k1", url: "https://github.com/GigaBitcoin/secp256k1.swift", .upToNextMinor(from: "0.10.0"))
+        .package(
+            url: "https://github.com/21-DOT-DEV/swift-secp256k1.git",
+            .upToNextMinor(from: "0.25.1"),
+            traits: ["recovery"]
+        )
     ],
     targets: [
         .target(
             name: "Web3Core",
-            dependencies: ["BigInt", "secp256k1", "CryptoSwift"]
+            dependencies: ["BigInt", "CryptoSwift", .product(name: "libsecp256k1", package: "swift-secp256k1")]
         ),
         .target(
             name: "web3swift",
-            dependencies: ["Web3Core", "BigInt", "secp256k1"],
+            dependencies: ["Web3Core", "BigInt"],
             resources: [
                 .copy("./Browser/browser.js"),
                 .copy("./Browser/browser.min.js"),
@@ -52,5 +56,6 @@ let package = Package(
                 .copy("../../../TestToken/Token/Web3SwiftToken.sol")
             ]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

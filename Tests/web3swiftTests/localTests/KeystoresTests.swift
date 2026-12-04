@@ -89,7 +89,7 @@ class KeystoresTests: LocalTestCase {
     func testHMAC() throws {
         let seed = Data.fromHex("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b")!
         let data = Data.fromHex("4869205468657265")!
-        let hmac = try! HMAC(key: seed.bytes, variant: HMAC.Variant.sha2(.sha512)).authenticate(data.bytes)
+        let hmac = try! HMAC(key: Array(seed), variant: HMAC.Variant.sha2(.sha512)).authenticate(Array(data))
         XCTAssert(
             Data(hmac).toHexString()
                 ==

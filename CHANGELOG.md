@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Use the C bindings from `21-DOT-DEV/swift-secp256k1` so SwiftPM consumers using P256K can share one copy of `libsecp256k1`. SwiftPM builds from this branch require Swift 6.1 or Xcode 16.3 and newer.
+- Callers using the C types returned or accepted by `SECP256K1` must rebuild and migrate their imports to `libsecp256k1`. Persist the compact `serializedSignature` rather than the opaque `rawSignature` bytes.
+- Randomize the shared secp256k1 signing context before using it for private-key operations.
+- Keep public-key buffers alive during C calls and validate recoverable signatures before passing them to libsecp256k1.
+
 ## 3.3.4
 
 - Document installation of the final CocoaPods release directly from its Git tag, so it can be used independently of trunk availability. Version 3.3.3 was tagged during release preparation but could not be published to trunk.

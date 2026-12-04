@@ -4,11 +4,6 @@
 //
 
 import Foundation
-#if COCOAPODS
-import CSecp256k1
-#else
-import secp256k1
-#endif
 
 public class PlainKeystore: AbstractKeystore {
 
