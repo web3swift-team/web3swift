@@ -10,7 +10,6 @@ import Web3Core
 /// Wrapper for `EthererumTransaction.data` property appropriate encoding.
 public class WriteOperation: ReadOperation {
 
-    // FIXME: Rewrite this to CodableTransaction
     /// Sends signed or unsigned transaction for write operation.
     /// - Parameters:
     ///   - password: Password for the private key in the keystore manager attached to the provider

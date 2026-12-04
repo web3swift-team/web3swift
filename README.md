@@ -6,10 +6,8 @@
 
 ![matter-github-swift](https://github.com/web3swift-team/web3swift/blob/develop/web3swift-logo.png)
 [![Web3swift CI](https://github.com/web3swift-team/web3swift/actions/workflows/macOS-tests.yml/badge.svg)](https://github.com/web3swift-team/web3swift/actions)
-[![Swift](https://img.shields.io/badge/Swift-5.4-orange.svg?style=flat)](https://developer.apple.com/swift/)
-[![Platform](https://img.shields.io/cocoapods/p/web3swift?style=flat)](http://cocoapods.org/pods/web3swift)
-[![CocoaPods Compatible](https://img.shields.io/cocoapods/v/web3swift?style=flat)](http://cocoapods.org/pods/web3swift)
-[![License](https://img.shields.io/cocoapods/l/web3swift.svg?style=flat)](https://github.com/web3swift-team/web3swift/blob/master/LICENSE.md)
+[![Swift](https://img.shields.io/badge/Swift-5.9-orange.svg?style=flat)](https://developer.apple.com/swift/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.md)
 [![Stackoverflow](https://img.shields.io/badge/stackoverflow-ask-blue.svg)](https://stackoverflow.com/questions/tagged/web3swift)
 
 ---
@@ -18,8 +16,8 @@
 
 - [Core features](#core-features)
 - [Installation](#installation)
-    - [Swift Package](#swift-package)
-    - [CocoaPods](#cocoapods)
+    - [Swift Package Manager](#swift-package-manager)
+    - [CocoaPods (final release)](#cocoapods-final-release)
 - [Example usage](#example-usage)
     - [Send Ether](#send-ether)
     - [Contract read method](#contract-read-method)
@@ -57,7 +55,7 @@
 - [x] ✅**Literally following the standards** (BIP, EIP, etc):
     - [x] **[BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) (HD Wallets), [BIP39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) (Seed phrases), [BIP44](https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki) (Key generation prefixes)**
 - [x] **[EIP-20](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-20.md)** (Standard interface for tokens - ERC-20), **[EIP-67](https://github.com/ethereum/EIPs/issues/67)** (Standard URI scheme), **[EIP-155](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-155.md)** (Replay attacks protection), **[EIP-2718](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-2718.md)** (Typed Transaction Envelope), **[EIP-1559](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1559.md)** (Gas Fee market change)
-    - [x] **And many others** *(For details about this EIP's look at [Documentation page](https://github.com/web3swift-team/web3swift/blob/master/Documentation/))*: EIP-165, EIP-681, EIP-721, EIP-777, EIP-820, EIP-888, EIP-1155, EIP-1376, EIP-1400, EIP-1410, EIP-1594, EIP-1633, EIP-1643, EIP-1644, EIP-4361 ([SIWE](https://eips.ethereum.org/EIPS/eip-4361)), ST-20
+    - [x] **And many others**: EIP-165, EIP-681, EIP-721, EIP-777, EIP-820, EIP-888, EIP-1155, EIP-1376, EIP-1400, EIP-1410, EIP-1594, EIP-1633, EIP-1643, EIP-1644, EIP-4361 ([SIWE](https://eips.ethereum.org/EIPS/eip-4361)), ST-20
 - [x] **RLP encoding**
 - [x] Base58 encoding scheme
 - [x] Formatting to and from Ethereum Units
@@ -129,7 +127,7 @@ $ pod install
 
 The `web3swift` pod depends on `web3swift-Core`, which provides the `Web3Core` module. When upgrading from an older version, remove direct dependencies on the old `Web3Core` pod to avoid duplicate modules.
 
-> CocoaPods trunk is scheduled to become read-only on December 2, 2026. Existing releases are expected to remain available. See the [CocoaPods announcement](https://blog.cocoapods.org/CocoaPods-Specs-Repo/).
+> The installation above fetches both podspecs from Git. See the [CocoaPods Trunk read-only plan](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) for the registry policy.
 
 ### Send Ether
 ```swift
@@ -183,7 +181,7 @@ swift build
 - Swift 5.9
 
 ## Documentation
-Documentation is under construction👷🏻👷🏼‍♀️. We’re trying our best to comment all public API as detailed as we can, but the end it still far to come. But in one of the nearest minor updates we’ll bring DocC support of already done amount of docs. And your PR in such are more than welcome.
+See [Example usage](#example-usage), the [FAQ](https://github.com/web3swift-team/web3swift/wiki/FAQ), and the documentation comments in the public API. DocC hosting is tracked in [#693](https://github.com/web3swift-team/web3swift/issues/693).
 
 ## Projects that are using web3swift
 Please take a look at [Our customers](https://github.com/web3swift-team/web3swift/wiki/Our-Customers) wiki page.
@@ -197,42 +195,29 @@ Please take a look at [Our customers](https://github.com/web3swift-team/web3swif
 - If you **found a bug**, [open an issue](https://github.com/web3swift-team/web3swift/issues).
 
 ## Development
-To do local development and run the local tests, we recommend to use [ganache](https://github.com/trufflesuite/ganache) which is also used by CI when running github actions.
 
-```cli
-// To install
-$ npm install ganache --global
+The local integration tests and CI use [Anvil](https://www.getfoundry.sh/introduction/installation/). After installing Foundry, start Anvil in one terminal:
 
-// To run
-$ ganache
+```bash
+anvil --port 8545
 ```
 
-This will create a local blockchain and also some test accounts that are used throughout our tests.
-Make sure that `ganache` is running on its default port `8546`. To change the port in test cases locate `LocalTestCase.swift` and modify the static `url` variable.
+From the repository root, run the local suite in another terminal:
+
+```bash
+swift test --filter localTests
+```
+
+The remote suite requires internet access and runs separately. See the [contribution guide](CONTRIBUTION.md#tests) for CI and provider settings.
 
 ### Before you commit
 
-We are using [pre-commit](https://pre-commit.com) to run validations locally before a commit is created. Please, install pre-commit and run `pre-commit install` from project's root directory. After that before every commit git hook will run and execute `codespell`, `swiftlint` and other checks.
+Install [pre-commit](https://pre-commit.com) and run `pre-commit install` from the repository root to enable repository checks. CI also runs SwiftLint.
 
 ## Contribute
-Want to improve? It's awesome:
-Then good news for you: **We are ready to pay for your contribution via [@gitcoin bot](https://gitcoin.co/grants/358/web3swift)!**
 
-- If you **have a feature request**, [open an issue](https://github.com/web3swift-team/web3swift/issues).
-- If you **want to contribute**, [submit a pull request](https://github.com/web3swift-team/web3swift/pulls).
+Find or open an [issue](https://github.com/web3swift-team/web3swift/issues), then submit changes in a [pull request](https://github.com/web3swift-team/web3swift/pulls) targeting `develop`. See the [contribution guide](CONTRIBUTION.md) for the test commands and PR checklist.
 
-### Contribution
-1. You are more than welcome to participate and get bounty by contributing! **Your contribution will be paid via  [@gitcoin Grant program](https://gitcoin.co/grants/358/web3swift).**
-2. Find or create an [issue](https://github.com/web3swift-team/web3swift/issues)
-3. You can find open bounties in [Gitcoin Bounties](https://gitcoin.co/explorer?applicants=ALL&keywords=web3swift&order_by=-web3_created) list
-4. Commita fix or a new feature in branch, push your changes
-5. [Submit a pull request to **develop** branch](https://github.com/web3swift-team/web3swift/pulls)
-	1. Please, provide detailed description to it to help us proceed it faster.
-
-[@skywinder](https://github.com/skywinder) are charged with open-sourсe and do not require money for using web3swift library.
-We want to continue to do everything we can to move the needle forward.
-
-- **Support us** via [@gitcoin Grant program](https://gitcoin.co/grants/358/web3swift)
 - Ether wallet address: `0x6A3738c6299f45c31697aceA647D49EdCC9C28A4`
 
 <img src="https://raw.githubusercontent.com/skywinder/web3swift/develop/img/Ether-donations.jpeg" width="300" />
