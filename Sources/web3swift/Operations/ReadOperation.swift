@@ -7,8 +7,6 @@ import Foundation
 import BigInt
 import Web3Core
 
-// FIXME: Rewrite this to CodableTransaction
-
 /// Wrapper for `EthererumTransaction.data` property appropriate encoding.
 public class ReadOperation {
     public var transaction: CodableTransaction
@@ -19,7 +17,6 @@ public class ReadOperation {
     var policyResolver: PolicyResolver
     var web3: Web3
 
-    // FIXME: Rewrite this to CodableTransaction
     public init(transaction: CodableTransaction = CodableTransaction.emptyTransaction,
                 web3 web3Instance: Web3,
                 contract: EthereumContract,
