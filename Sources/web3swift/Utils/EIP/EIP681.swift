@@ -303,47 +303,20 @@ extension Web3 {
                                                                              chainID: code.chainID,
                                                                              inputNumber: inputNumber,
                                                                              ensResolver: ensResolver)
-                    else { continue }
+                    else { return nil }
 
                     inputs.append(functionArgument.argType)
                     code.parameters.append(functionArgument.parameter)
                     inputNumber = inputNumber + 1
                 } else {
                     switch comp.name {
-                    case "value":
-                        guard let value = comp.value else { return nil }
-                        let splittedValue = value.split(separator: "e")
-                        if splittedValue.count <= 1 {
-                            guard let val = BigUInt(value, radix: 10) else { return nil }
-                            code.amount = val
-                        } else if splittedValue.count == 2 {
-                            guard let power = Double(splittedValue[1]) else { return nil }
-                            let splittedNumber = String(splittedValue[0]).replacingOccurrences(of: ",", with: ".").split(separator: ".")
-                            var a = BigUInt(pow(10, power))
-                            if splittedNumber.count == 1 {
-                                guard let number = BigUInt(splittedNumber[0], radix: 10) else { return nil }
-                                code.amount = number * a
-                            } else if splittedNumber.count == 2 {
-                                let stringNumber = String(splittedNumber[0]) + String(splittedNumber[1])
-                                let am = BigUInt(pow(10, Double(splittedNumber[1].count)))
-                                a = a / am
-                                guard let number = BigUInt(stringNumber, radix: 10) else { return nil }
-                                code.amount = number * a
-                            } else { return nil }
-                        } else { return nil }
-
-                    case "gas":
-                        guard let value = comp.value else { return nil }
-                        guard let val = BigUInt(value, radix: 10) else { return nil }
-                        code.gasLimit = val
-                    case "gasLimit":
-                        guard let value = comp.value else { return nil }
-                        guard let val = BigUInt(value, radix: 10) else { return nil }
-                        code.gasLimit = val
-                    case "gasPrice":
-                        guard let value = comp.value else { return nil }
-                        guard let val = BigUInt(value, radix: 10) else { return nil }
-                        code.gasPrice = val
+                    case "value", "gas", "gasLimit", "gasPrice":
+                        guard let raw = comp.value, let quantity = parseQuantity(raw) else { return nil }
+                        switch comp.name {
+                        case "value": code.amount = quantity
+                        case "gasPrice": code.gasPrice = quantity
+                        default: code.gasLimit = quantity
+                        }
                     default:
                         continue
                     }
@@ -356,6 +329,31 @@ extension Web3 {
             }
 
             return code
+        }
+
+        /// ERC-681 quantities are whole base units. Scale in decimal before constructing the uint256.
+        private static func parseQuantity(_ raw: String) -> BigUInt? {
+            let unsigned = raw.first == "+" ? raw.dropFirst() : raw[...]
+            let parts = unsigned.split(maxSplits: 1, omittingEmptySubsequences: false) { $0 == "e" || $0 == "E" }
+            guard let mantissa = parts.first else { return nil }
+            let exponentDigits = parts.count == 2 ? parts[1] : "0"
+            guard !exponentDigits.isEmpty, exponentDigits.utf8.allSatisfy({ (48...57).contains($0) }),
+                  let exponent = Int(exponentDigits) else { return nil }
+            // Older releases also accepted a comma as the decimal separator in scientific notation.
+            let decimal = mantissa.split(maxSplits: 1, omittingEmptySubsequences: false) { $0 == "." || $0 == "," }
+            guard let whole = decimal.first else { return nil }
+            let fraction = decimal.count == 2 ? decimal[1] : ""
+            guard (decimal.count == 1 || !fraction.isEmpty), (!whole.isEmpty || !fraction.isEmpty),
+                  whole.utf8.allSatisfy({ (48...57).contains($0) }),
+                  fraction.utf8.allSatisfy({ (48...57).contains($0) }), exponent >= fraction.count else { return nil }
+
+            let significant = (String(whole) + fraction).drop(while: { $0 == "0" })
+            if significant.isEmpty { return 0 }
+            let zeros = exponent - fraction.count
+            guard significant.count <= 78, zeros <= 78 - significant.count,
+                  let value = BigUInt(String(significant) + String(repeating: "0", count: zeros)),
+                  value.bitWidth <= 256 else { return nil }
+            return value
         }
 
         private static func defaultENSResolver(_ domain: String, _ chainID: BigUInt) async -> EthereumAddress? {
@@ -415,7 +413,7 @@ extension Web3 {
                 case "false", "False", "FALSE", "0":
                     nativeValue = false
                 default:
-                    nativeValue = true
+                    return nil
                 }
             case let .array(type, length):
                 var rawValues: [String] = []
