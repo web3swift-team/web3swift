@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Keep secp256k1 public-key buffers alive during C calls and validate recoverable signature input before passing it to the C library.
+
 ## 3.3.4
 
 - Document installation of the final CocoaPods release directly from its Git tag, so it can be used independently of trunk availability. Version 3.3.3 was tagged during release preparation but could not be published to trunk.
