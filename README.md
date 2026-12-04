@@ -6,7 +6,7 @@
 
 ![matter-github-swift](https://github.com/web3swift-team/web3swift/blob/develop/web3swift-logo.png)
 [![Web3swift CI](https://github.com/web3swift-team/web3swift/actions/workflows/macOS-tests.yml/badge.svg)](https://github.com/web3swift-team/web3swift/actions)
-[![Swift](https://img.shields.io/badge/Swift-5.9-orange.svg?style=flat)](https://developer.apple.com/swift/)
+[![Swift](https://img.shields.io/badge/Swift-6.1-orange.svg?style=flat)](https://developer.apple.com/swift/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.md)
 [![Stackoverflow](https://img.shields.io/badge/stackoverflow-ask-blue.svg)](https://stackoverflow.com/questions/tagged/web3swift)
 
@@ -177,8 +177,8 @@ swift build
 
 ## Requirements
 - iOS 13.0 / macOS 10.15
-- Xcode 15.0
-- Swift 5.9
+- Xcode 16.3
+- Swift 6.1
 
 ## Documentation
 See [Example usage](#example-usage), the [FAQ](https://github.com/web3swift-team/web3swift/wiki/FAQ), and the documentation comments in the public API. DocC hosting is tracked in [#693](https://github.com/web3swift-team/web3swift/issues/693).

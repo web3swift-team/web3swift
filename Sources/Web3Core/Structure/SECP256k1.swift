@@ -7,7 +7,7 @@ import Foundation
 #if COCOAPODS
 import CSecp256k1
 #else
-import secp256k1
+import libsecp256k1
 #endif
 
 public struct SECP256K1 {
@@ -25,7 +25,21 @@ public struct SECP256K1 {
 }
 
 extension SECP256K1 {
-    static let context = secp256k1_context_create(UInt32(SECP256K1_CONTEXT_SIGN|SECP256K1_CONTEXT_VERIFY))
+    // Randomize before publishing the shared, read-only signing context.
+    static let context: OpaquePointer? = {
+        guard var seed = randomBytes(length: 32) else { return nil }
+        defer { Data.zero(&seed) }
+        guard let context = secp256k1_context_create(UInt32(SECP256K1_CONTEXT_NONE)) else { return nil }
+
+        let randomized = seed.withUnsafeBytes { bytes in
+            secp256k1_context_randomize(context, bytes.bindMemory(to: UInt8.self).baseAddress)
+        }
+        guard randomized == 1 else {
+            secp256k1_context_destroy(context)
+            return nil
+        }
+        return context
+    }()
 
     public static func signForRecovery(hash: Data, privateKey: Data, useExtraEntropy: Bool = false) -> (serializedSignature: Data?, rawSignature: Data?) {
         if hash.count != 32 || privateKey.count != 32 { return (nil, nil) }
