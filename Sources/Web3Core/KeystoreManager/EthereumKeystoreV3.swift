@@ -150,6 +150,7 @@ public class EthereumKeystoreV3: AbstractKeystore {
         guard let saltData = Data.fromHex(keystoreParams.crypto.kdfparams.salt) else {
             return nil
         }
+        guard keystoreParams.crypto.kdfparams.permitsDerivation(using: keystoreParams.crypto.kdf) else { return nil }
         let derivedLen = keystoreParams.crypto.kdfparams.dklen
         var passwordDerivedKey: Data?
         switch keystoreParams.crypto.kdf {
