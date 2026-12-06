@@ -81,6 +81,26 @@ class EIP681Tests: XCTestCase {
         XCTAssertEqual(eip681Code.parameters[1].value as? BigUInt, BigUInt(1))
     }
 
+    func testExactPaymentQuantities() async {
+        let link = "ethereum:0x9aBbDB06A61cC686BD635484439549D45c2449cc?"
+        let parsed = await Web3.EIP681CodeParser.parse(link + "value=9.007199254740993E15&gasPrice=2e9")
+        XCTAssertEqual(parsed?.amount, BigUInt("9007199254740993"))
+        XCTAssertEqual(parsed?.gasPrice, 2_000_000_000)
+        let max = (BigUInt(1) << 256) - 1
+        let boundary = await Web3.EIP681CodeParser.parse(link + "value=" + String(max))
+        XCTAssertEqual(boundary?.amount, max)
+        for amount in ["1.1", "1e78", "1e", String(max + 1)] {
+            let invalid = await Web3.EIP681CodeParser.parse(link + "value=" + amount)
+            XCTAssertNil(invalid)
+        }
+    }
+
+    func testUnresolvedAddressRejectsWholePaymentRequest() async {
+        let link = "ethereum:0x9aBbDB06A61cC686BD635484439549D45c2449cc@1/transfer?address=name.eth&uint256=1"
+        let request = await Web3.EIP681CodeParser.parse(link, ensResolver: { _, _ in nil })
+        XCTAssertNil(request)
+    }
+
     private func mockENSResolver(_ domain: String, _ chainID: BigUInt) async -> EthereumAddress? {
         XCTAssertEqual(domain, "somename.eth")
         XCTAssertEqual(chainID, 1)
@@ -244,12 +264,10 @@ class EIP681Tests: XCTestCase {
     func testParsingQueryParameterFixedLengthArray() async throws {
         /// Declared `int256[3]` with 2 values instead of expected 3.
         var eip681Code = await Web3.EIP681CodeParser.parse("ethereum:0x9aBbDB06A61cC686BD635484439549D45c2449cc@2828/functionName123?int256[3]=[1,2]")
-        XCTAssert(eip681Code != nil)
-        XCTAssert(eip681Code?.parameters.count == 0)
+        XCTAssertNil(eip681Code)
         /// Declared `int256[3]` with 4 values instead of expected 3.
         eip681Code = await Web3.EIP681CodeParser.parse("ethereum:0x9aBbDB06A61cC686BD635484439549D45c2449cc@2828/functionName123?int256[3]=[1,2,2,3]")
-        XCTAssert(eip681Code != nil)
-        XCTAssert(eip681Code?.parameters.count == 0)
+        XCTAssertNil(eip681Code)
     }
 
     func testParsingQueryParameterStringsArray() async throws {

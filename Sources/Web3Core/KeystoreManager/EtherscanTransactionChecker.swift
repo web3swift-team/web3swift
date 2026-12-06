@@ -40,7 +40,17 @@ public struct EtherscanTransactionChecker: TransactionChecker {
         guard let url = components.url else {
             throw EtherscanTransactionCheckerError.invalidUrl(url: endpoint)
         }
-        let result = try await urlSession.data(for: URLRequest(url: url))
+        let result: (Data, URLResponse)
+        do {
+            result = try await urlSession.data(for: URLRequest(url: url))
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch let error as URLError {
+            // Foundation can attach the full request URL, including the API key, to userInfo.
+            throw URLError(error.code)
+        } catch {
+            throw URLError(.unknown)
+        }
         if let httpResponse = result.1 as? HTTPURLResponse, !successRange.contains(httpResponse.statusCode) {
             throw EtherscanTransactionCheckerError.network(statusCode: httpResponse.statusCode)
         }
