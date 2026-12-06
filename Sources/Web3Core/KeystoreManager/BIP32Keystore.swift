@@ -283,6 +283,7 @@ public class BIP32Keystore: AbstractKeystore {
         guard let saltData = Data.fromHex(keystorePars.crypto.kdfparams.salt) else {
             return nil
         }
+        guard keystorePars.crypto.kdfparams.permitsDerivation(using: keystorePars.crypto.kdf) else { return nil }
         let derivedLen = keystorePars.crypto.kdfparams.dklen
         var passwordDerivedKey: Data?
         switch keystorePars.crypto.kdf {

@@ -86,6 +86,10 @@ import web3swift
 import Web3Core
 ```
 
+### WKWebView browser resources
+
+Apps that previously injected `browser.js` or `browser.min.js` must supply their own maintained JavaScript provider. The bundled scripts included elliptic 6.4.0, which is affected by an [upstream signing advisory](https://github.com/indutny/elliptic/security/advisories/GHSA-vjh7-7g9h-fjfh). The native `Bridge` API and `wk.bridge.min.js` remain available for messaging. Apps using the Swift signing API can continue using it directly.
+
 ### CocoaPods (final release)
 
 Version **3.3.4 is the final CocoaPods release**. Future features, fixes, and releases will be distributed through Swift Package Manager only. Existing CocoaPods users can remain on 3.3.4 while planning their migration. The following configuration installs both pods directly from the release tag, independently of the CocoaPods trunk registry:

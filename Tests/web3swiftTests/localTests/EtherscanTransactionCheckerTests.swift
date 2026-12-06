@@ -51,6 +51,20 @@ final class EtherscanTransactionCheckerTests: XCTestCase {
         }
     }
 
+    func testTransportErrorPreservesCodeAndRemovesRequestURL() async throws {
+        let session = try mock("")
+        session.transportError = URLError(.timedOut, userInfo: [NSURLErrorFailingURLErrorKey: URL(string: "https://example.com/?apikey=test")!])
+        let checker = EtherscanTransactionChecker(urlSession: session, apiKey: "test")
+        do {
+            _ = try await checker.hasTransactions(ethereumAddress: XCTUnwrap(EthereumAddress(address)))
+            XCTFail("Expected a timeout")
+        } catch let error as URLError {
+            XCTAssertEqual(error.code, .timedOut)
+            XCTAssertNil(error.failingURL)
+            XCTAssertTrue(error.userInfo.isEmpty)
+        }
+    }
+
     private func mock(_ json: String, status: Int = 200) throws -> URLSessionMock {
         let response = try XCTUnwrap(HTTPURLResponse(url: XCTUnwrap(URL(string: "https://example.com")), statusCode: status, httpVersion: nil, headerFields: nil))
         return URLSessionMock(response: (Data(json.utf8), response))
@@ -60,10 +74,12 @@ final class EtherscanTransactionCheckerTests: XCTestCase {
 private final class URLSessionMock: URLSessionProxy {
     let response: (Data, URLResponse)
     var request: URLRequest?
+    var transportError: URLError?
 
     init(response: (Data, URLResponse)) { self.response = response }
 
     func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        if let transportError { throw transportError }
         self.request = request
         return response
     }

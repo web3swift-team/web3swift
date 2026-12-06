@@ -22,6 +22,26 @@ public struct KdfParamsV3: Codable {
         self.c = c
         self.prf = prf
     }
+
+    // These parameters can come from a file supplied by another application.
+    // Validate before passing them to CryptoSwift or slicing a derived key.
+    func permitsDerivation(using algorithm: String) -> Bool {
+        guard (32...1024).contains(dklen) else { return false }
+        switch algorithm {
+        case "scrypt":
+            guard let n, let r, let p, n > 1, n.nonzeroBitCount == 1, r > 0, p > 0 else { return false }
+            // Bound the V, B and XY buffers together to 512 MiB and limit aggregate CPU work.
+            let blockBudget = (512 * 1024 * 1024 - 64) / 128 / r
+            guard blockBudget >= 2, n <= blockBudget - 2, p <= blockBudget - 2 - n else { return false }
+            return n <= (1 << 24) / r / p
+        case "pbkdf2":
+            guard let c, c > 0 else { return false }
+            // SHA-256 has the smallest output among the supported PRFs.
+            return c <= 10_000_000 / ((dklen + 31) / 32)
+        default:
+            return false
+        }
+    }
 }
 
 public struct CipherParamsV3: Codable {
