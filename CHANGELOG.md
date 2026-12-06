@@ -1,8 +1,29 @@
 # Changelog
 
-## Unreleased
+## 3.4.0
 
-- Keep secp256k1 public-key buffers alive during C calls and validate recoverable signature input before passing it to the C library.
+- Use Etherscan API V2 for Ethereum mainnet transaction history and distinguish service errors from an empty history. [#924](https://github.com/web3swift-team/web3swift/pull/924)
+- Allow apps to supply an ENS resolver for EIP-681 address arguments. Live ENS tests support a configurable Ethereum mainnet RPC endpoint. [#924](https://github.com/web3swift-team/web3swift/pull/924)
+- Keep public-key buffers alive while libsecp256k1 combines keys. Validate recovery IDs before calling C and handle signatures passed as slices of Swift Data. [#927](https://github.com/web3swift-team/web3swift/pull/927)
+- Update the SwiftPM secp256k1 wrapper to the 0.17 series, which includes Bitcoin Core's fix for a timing side channel in builds with Clang 14 or later. [#928](https://github.com/web3swift-team/web3swift/pull/928)
+- Parse payment and gas quantities as exact integers and reject payment links with invalid or unresolved typed arguments. Strip URLs from Etherscan transport errors to protect API keys. [#929](https://github.com/web3swift-team/web3swift/pull/929)
+- Bound key derivation costs when importing V3 and BIP32 keystores. Files with custom KDF parameters above the limits need an importer that supports those settings. [#930](https://github.com/web3swift-team/web3swift/pull/930)
+
+### WKWebView migration
+
+SwiftPM no longer bundles `browser.js` or `browser.min.js`. If your app injects either script into a web view, supply a maintained JavaScript provider before updating. The native `Bridge` API and its messaging script `wk.bridge.min.js` are still available. [#931](https://github.com/web3swift-team/web3swift/pull/931)
+
+### Installation
+
+Install with Swift Package Manager and add the `web3swift` product to your target.
+
+```swift
+.package(url: "https://github.com/web3swift-team/web3swift.git", from: "3.4.0")
+```
+
+The final CocoaPods version is [3.3.4](https://github.com/web3swift-team/web3swift/tree/3.3.4). Projects that also use SolanaSwift 5.0.0 may still encounter a SwiftPM package identity warning and fail when reinstalling from the generated lockfile. [#911](https://github.com/web3swift-team/web3swift/issues/911)
+
+[Compare 3.3.4 and 3.4.0](https://github.com/web3swift-team/web3swift/compare/3.3.4...3.4.0)
 
 ## 3.3.4
 
