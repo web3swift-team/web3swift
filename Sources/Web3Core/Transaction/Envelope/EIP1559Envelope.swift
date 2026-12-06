@@ -147,7 +147,8 @@ extension EIP1559Envelope {
 
         guard let totalItem = RLP.decode(rawValue.dropFirst(1)) else { return nil }
         guard let rlpItem = totalItem[0] else { return nil }
-        guard RlpKey.allCases.count == rlpItem.count else { return nil }
+        let isUnsigned = rlpItem.count == RlpKey.sig_v.rawValue
+        guard RlpKey.allCases.count == rlpItem.count || isUnsigned else { return nil }
 
         // we've validated the item count, so rlpItem[keyName] is guaranteed to return something not nil
         // swiftlint:disable force_unwrapping
@@ -158,9 +159,6 @@ extension EIP1559Envelope {
         guard let gasLimitData = rlpItem[RlpKey.gasLimit.rawValue]!.data else { return nil }
         guard let valueData = rlpItem[RlpKey.amount.rawValue]!.data else { return nil }
         guard let transactionData = rlpItem[RlpKey.data.rawValue]!.data else { return nil }
-        guard let vData = rlpItem[RlpKey.sig_v.rawValue]!.data else { return nil }
-        guard let rData = rlpItem[RlpKey.sig_r.rawValue]!.data else { return nil }
-        guard let sData = rlpItem[RlpKey.sig_s.rawValue]!.data else { return nil }
         // swiftlint:enable force_unwrapping
 
         self.chainID = BigUInt(chainData)
@@ -170,9 +168,23 @@ extension EIP1559Envelope {
         self.gasLimit = BigUInt(gasLimitData)
         self.value = BigUInt(valueData)
         self.data = transactionData
-        self.v = BigUInt(vData)
-        self.r = BigUInt(rData)
-        self.s = BigUInt(sData)
+
+        if isUnsigned {
+            // Unsigned transactions contain the nine signing-payload fields and
+            // omit v, r and s entirely rather than encoding them as empty data.
+            self.v = 0
+            self.r = 0
+            self.s = 0
+        } else {
+            // swiftlint:disable force_unwrapping
+            guard let vData = rlpItem[RlpKey.sig_v.rawValue]!.data,
+                  let rData = rlpItem[RlpKey.sig_r.rawValue]!.data,
+                  let sData = rlpItem[RlpKey.sig_s.rawValue]!.data else { return nil }
+            // swiftlint:enable force_unwrapping
+            self.v = BigUInt(vData)
+            self.r = BigUInt(rData)
+            self.s = BigUInt(sData)
+        }
 
         // swiftlint:disable force_unwrapping
         switch rlpItem[RlpKey.destination.rawValue]!.content {
