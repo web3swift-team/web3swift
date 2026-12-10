@@ -493,6 +493,30 @@ class TransactionsTests: XCTestCase {
         XCTAssertEqual(rlpTxn.sender!.address, expectedAddress.address, "Recovered Address Mismatch")
     }
 
+    func testEIP1559DecodeUnsignedRLP() throws {
+        let rawValue = try XCTUnwrap(Data.fromHex(
+            "0x02e90a50825b7482621e82520894b548c80ea2346f5ce5853b54d1e943bf29c0505e8609184e72a00080c0"
+        ))
+        let transaction = try XCTUnwrap(CodableTransaction(rawValue: rawValue))
+
+        XCTAssertEqual(transaction.type, .eip1559)
+        XCTAssertEqual(transaction.chainID, BigUInt(10))
+        XCTAssertEqual(transaction.nonce, BigUInt(80))
+        XCTAssertEqual(transaction.maxPriorityFeePerGas, BigUInt(23412))
+        XCTAssertEqual(transaction.maxFeePerGas, BigUInt(25118))
+        XCTAssertEqual(transaction.gasLimit, BigUInt(21000))
+        XCTAssertEqual(transaction.to.address.lowercased(), "0xb548c80ea2346f5ce5853b54d1e943bf29c0505e")
+        XCTAssertEqual(transaction.value, BigUInt(10_000_000_000_000))
+        XCTAssertEqual(transaction.data, Data())
+        XCTAssertTrue(try XCTUnwrap(transaction.accessList).isEmpty)
+        XCTAssertEqual(transaction.v, 0)
+        XCTAssertEqual(transaction.r, 0)
+        XCTAssertEqual(transaction.s, 0)
+
+        // Decoding the signing payload and encoding it again must be lossless.
+        XCTAssertEqual(transaction.encode(for: .signature), rawValue)
+    }
+
     // test signing a EIP-1559 transaction (without accessList)
     func testEIP1559SignAndEncodeRLP() throws {
         let vector = testVector[TestCase.eip1559.rawValue]
