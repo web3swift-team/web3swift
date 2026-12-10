@@ -26,7 +26,9 @@ public struct Policies {
     public let noncePolicy: NoncePolicy
     public let gasLimitPolicy: ValueResolutionPolicy
     public let gasPricePolicy: ValueResolutionPolicy
+    /// A manual value caps the total fee per gas. An automatic cap includes the estimated base fee and the selected tip.
     public let maxFeePerGasPolicy: ValueResolutionPolicy
+    /// An automatic tip cannot exceed a manual total fee cap.
     public let maxPriorityFeePerGasPolicy: ValueResolutionPolicy
 
     public init(
