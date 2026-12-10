@@ -508,7 +508,7 @@ class TransactionsTests: XCTestCase {
         XCTAssertEqual(transaction.to.address.lowercased(), "0xb548c80ea2346f5ce5853b54d1e943bf29c0505e")
         XCTAssertEqual(transaction.value, BigUInt(10_000_000_000_000))
         XCTAssertEqual(transaction.data, Data())
-        XCTAssertEqual(transaction.accessList, [])
+        XCTAssertTrue(try XCTUnwrap(transaction.accessList).isEmpty)
         XCTAssertEqual(transaction.v, 0)
         XCTAssertEqual(transaction.r, 0)
         XCTAssertEqual(transaction.s, 0)
