@@ -28,8 +28,9 @@ public class PolicyResolver {
         tx.gasLimit = try await resolveGasEstimate(for: tx, with: policies.gasLimitPolicy)
 
         if case .eip1559 = tx.type {
-            tx.maxFeePerGas = await resolveGasBaseFee(for: policies.maxFeePerGasPolicy)
-            tx.maxPriorityFeePerGas = await resolveGasPriorityFee(for: policies.maxPriorityFeePerGasPolicy)
+            let fees = try await resolveEIP1559Fees(with: policies)
+            tx.maxFeePerGas = fees.cap
+            tx.maxPriorityFeePerGas = fees.tip
         } else {
             tx.gasPrice = await resolveGasPrice(for: policies.gasPricePolicy)
         }
@@ -87,6 +88,34 @@ public class PolicyResolver {
 // MARK: - Private
 
 extension PolicyResolver {
+    private func resolveEIP1559Fees(with policies: Policies) async throws -> (cap: BigUInt, tip: BigUInt) {
+        switch (policies.maxFeePerGasPolicy, policies.maxPriorityFeePerGasPolicy) {
+        case (.automatic, .automatic):
+            let estimate = await Oracle(provider).bothFeesPercentiles()
+            let tip = estimate?.tip.max() ?? 0
+            return try automaticFeeCap(baseFee: estimate?.baseFee.max(), tip: tip)
+        case (.automatic, .manual(let tip)):
+            let baseFee = await Oracle(provider).baseFeePercentiles().max()
+            return try automaticFeeCap(baseFee: baseFee, tip: tip)
+        case (.manual(let cap), .automatic):
+            let tip = await resolveGasPriorityFee(for: .automatic)
+            return (cap, min(cap, tip))
+        case (.manual(let cap), .manual(let tip)):
+            guard tip <= cap else {
+                throw Web3Error.valueError(desc: "The maximum priority fee per gas exceeds the maximum fee per gas")
+            }
+            return (cap, tip)
+        }
+    }
+
+    private func automaticFeeCap(baseFee: BigUInt?, tip: BigUInt) throws -> (cap: BigUInt, tip: BigUInt) {
+        guard let baseFee else {
+            throw Web3Error.valueError(desc: "Could not estimate the EIP-1559 base fee per gas")
+        }
+        // Cover the estimated base fee and the full selected tip.
+        return (baseFee + tip, tip)
+    }
+
     private func estimateGas(for transaction: CodableTransaction) async throws -> BigUInt {
         let request: APIRequest = .estimateGas(transaction, transaction.callOnBlock ?? .latest)
         let response: APIResponse<BigUInt> = try await APIRequest.sendRequest(with: provider, for: request)
