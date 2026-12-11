@@ -124,7 +124,7 @@ extension LegacyEnvelope {
 
     public init?(rawValue: Data) {
         guard let totalItem = RLP.decode(rawValue) else { return nil }
-        guard let rlpItem = totalItem[0] else { return nil }
+        guard totalItem.count == 1, let rlpItem = totalItem[0] else { return nil }
         guard RlpKey.allCases.count == rlpItem.count else { return nil }
 
         // we've validated the item count, so rlpItem[key] is guaranteed to return something not nil

@@ -146,7 +146,7 @@ extension EIP1559Envelope {
         guard self.type.rawValue == typeByte else { return nil }
 
         guard let totalItem = RLP.decode(rawValue.dropFirst(1)) else { return nil }
-        guard let rlpItem = totalItem[0] else { return nil }
+        guard totalItem.count == 1, let rlpItem = totalItem[0] else { return nil }
         let isUnsigned = rlpItem.count == RlpKey.sig_v.rawValue
         guard RlpKey.allCases.count == rlpItem.count || isUnsigned else { return nil }
 
@@ -216,7 +216,7 @@ extension EIP1559Envelope {
             // swiftlint:enable force_unwrapping
             let itemCount = accessData.count ?? 0
             var newList: [AccessListEntry] = []
-            for index in 0...(itemCount - 1) {
+            for index in 0..<itemCount {
                 guard let itemData = accessData[index] else { return nil }
                 guard let newItem = AccessListEntry(rlpItem: itemData)  else { return nil }
                 newList.append(newItem)

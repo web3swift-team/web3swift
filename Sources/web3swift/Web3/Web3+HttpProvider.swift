@@ -27,7 +27,7 @@ public class Web3HttpProvider: Web3Provider {
     init(url: URL, network net: Networks?, keystoreManager manager: KeystoreManager? = nil, session: URLSession) async throws {
         self.session = session
         guard url.scheme == "http" || url.scheme == "https" else {
-            throw Web3Error.inputError(desc: "Web3HttpProvider endpoint must have scheme http or https. Given scheme \(url.scheme ?? "none"). \(url.absoluteString)")
+            throw Web3Error.inputError(desc: "Web3HttpProvider endpoint must have scheme http or https.")
         }
 
         self.url = url

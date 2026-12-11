@@ -134,7 +134,9 @@ public struct RLP {
         return decode(rawData)
     }
 
-    internal static func decode(_ raw: Data) -> RLPItem? {
+    internal static func decode(_ raw: Data, depth: Int = 0) -> RLPItem? {
+        // Transaction -> access list -> entry -> storage keys.
+        guard depth <= 4 else { return nil }
         if raw.count == 0 {
             return RLPItem.noItem
         }
@@ -153,7 +155,7 @@ public struct RLP {
                 outputArray.append(rlpItem)
             case .list:
                 guard let slice = try? slice(data: bytesToParse, offset: offset, length: dataLength) else { return nil }
-                guard let inside = decode(Data(slice)) else { return nil }
+                guard let inside = decode(Data(slice), depth: depth + 1) else { return nil }
                 switch inside.content {
                 case .data:
                     return nil
@@ -218,8 +220,8 @@ public struct RLP {
         public subscript(index: Int) -> RLPItem? {
             get {
                 guard case .list(let list, _, _) = self.content else { return nil }
-                let item = list[index]
-                return item
+                guard list.indices.contains(index) else { return nil }
+                return list[index]
             }
         }
 
@@ -253,14 +255,14 @@ public struct RLP {
             } else if prefixByte <= 0xb7 && length > BigUInt(prefixByte - 0x80) {
                 let dataLength = BigUInt(prefixByte - 0x80)
                 return (BigUInt(1), dataLength, .data)
-            } else if try prefixByte <= 0xbf && length > BigUInt(prefixByte - 0xb7) && length >  BigUInt(prefixByte - 0xb7) + toBigUInt(slice(data: input, offset: BigUInt(1), length: BigUInt(prefixByte - 0xb7))) {
+            } else if try (0xb8...0xbf).contains(prefixByte) && length > BigUInt(prefixByte - 0xb7) && length >  BigUInt(prefixByte - 0xb7) + toBigUInt(slice(data: input, offset: BigUInt(1), length: BigUInt(prefixByte - 0xb7))) {
                 let lengthOfLength = BigUInt(prefixByte - 0xb7)
                 let dataLength = try toBigUInt(slice(data: input, offset: BigUInt(1), length: BigUInt(prefixByte - 0xb7)))
                 return (1 + lengthOfLength, dataLength, .data)
-            } else if prefixByte <= 0xf7 && length > BigUInt(prefixByte - 0xc0) {
+            } else if (0xc0...0xf7).contains(prefixByte) && length > BigUInt(prefixByte - 0xc0) {
                 let listLen = BigUInt(prefixByte - 0xc0)
                 return (1, listLen, .list)
-            } else if try prefixByte <= 0xff && length > BigUInt(prefixByte - 0xf7) && length > BigUInt(prefixByte - 0xf7) + toBigUInt(slice(data: input, offset: BigUInt(1), length: BigUInt(prefixByte - 0xf7))) {
+            } else if try (0xf8...0xff).contains(prefixByte) && length > BigUInt(prefixByte - 0xf7) && length > BigUInt(prefixByte - 0xf7) + toBigUInt(slice(data: input, offset: BigUInt(1), length: BigUInt(prefixByte - 0xf7))) {
                 let lengthOfListLength = BigUInt(prefixByte - 0xf7)
                 let listLength = try toBigUInt(slice(data: input, offset: BigUInt(1), length: BigUInt(prefixByte - 0xf7)))
                 return (1 + lengthOfListLength, listLength, .list)
