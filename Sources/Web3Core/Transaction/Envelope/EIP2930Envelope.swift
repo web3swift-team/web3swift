@@ -123,7 +123,7 @@ extension EIP2930Envelope {
         guard self.type.rawValue == typeByte else { return nil }
 
         guard let totalItem = RLP.decode(rawValue.dropFirst(1)) else { return nil }
-        guard let rlpItem = totalItem[0] else { return nil }
+        guard totalItem.count == 1, let rlpItem = totalItem[0] else { return nil }
         guard RlpKey.allCases.count == rlpItem.count else { return nil }
 
         // we've validated the item count, so rlpItem[keyIndex] is guaranteed to return something not nil
@@ -179,7 +179,7 @@ extension EIP2930Envelope {
             // swiftlint:enable force_unwrapping
             let itemCount = accessData.count ?? 0
             var newList: [AccessListEntry] = []
-            for index in 0...(itemCount - 1) {
+            for index in 0..<itemCount {
                 guard let itemData = accessData[index] else { return nil }
                 guard let newItem = AccessListEntry(rlpItem: itemData)  else { return nil }
                 newList.append(newItem)
@@ -300,7 +300,7 @@ public struct AccessListEntry: CustomStringConvertible, Codable, Sendable {
             // swiftlint:enable force_unwrapping
             let itemCount = keyData.count ?? 0
             var newList: [BigUInt] = []
-            for index in 0...(itemCount - 1) {
+            for index in 0..<itemCount {
                 guard let keyItem = keyData[index] else { return nil }
                 guard let itemData = keyItem.data else { return nil }
                 if itemData.count != 32 { return nil }

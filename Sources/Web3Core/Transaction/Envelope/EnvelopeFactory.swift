@@ -17,7 +17,8 @@ public struct EnvelopeFactory {
     static func createEnvelope(rawValue: Data) -> AbstractEnvelope? {
         // RLP encoding of anything larger than one byte will never have a value below 0x80 as the first byte
         // no valid transaction will be only 1 byte
-        let typeUInt: UInt = UInt(rawValue[0])
+        guard let first = rawValue.first else { return nil }
+        let typeUInt = UInt(first)
         let envelopeType: TransactionType
 
         if typeUInt < 0x80 {

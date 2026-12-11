@@ -493,6 +493,28 @@ class TransactionsTests: XCTestCase {
         XCTAssertEqual(rlpTxn.sender!.address, expectedAddress.address, "Recovered Address Mismatch")
     }
 
+    func testTransactionInputBoundaries() throws {
+        XCTAssertNil(CodableTransaction(rawValue: Data()))
+        for vector in testVector {
+            let raw = try XCTUnwrap(Data.fromHex(vector.RLP))
+            let slice = (Data([0]) + raw).dropFirst()
+            XCTAssertEqual(CodableTransaction(rawValue: slice)?.hash?.toHexString().addHexPrefix(), vector.hash)
+            XCTAssertNil(CodableTransaction(rawValue: raw + Data([0x80])))
+            XCTAssertNil(CodableTransaction(rawValue: raw.dropLast()))
+        }
+    }
+
+    func testProviderValidationOmitsSecrets() async throws {
+        let endpoint = try XCTUnwrap(URL(string: "ftp://example.invalid/private-token?key=secret"))
+        do {
+            _ = try await Web3HttpProvider(url: endpoint, network: nil)
+            XCTFail("Invalid endpoint accepted")
+        } catch Web3Error.inputError(let message) {
+            XCTAssertFalse(message.contains("private-token"))
+            XCTAssertFalse(message.contains("secret"))
+        }
+    }
+
     func testEIP1559DecodeUnsignedRLP() throws {
         let rawValue = try XCTUnwrap(Data.fromHex(
             "0x02e90a50825b7482621e82520894b548c80ea2346f5ce5853b54d1e943bf29c0505e8609184e72a00080c0"
@@ -515,6 +537,7 @@ class TransactionsTests: XCTestCase {
 
         // Decoding the signing payload and encoding it again must be lossless.
         XCTAssertEqual(transaction.encode(for: .signature), rawValue)
+        XCTAssertNil(CodableTransaction(rawValue: rawValue + Data([0x80])))
     }
 
     // test signing a EIP-1559 transaction (without accessList)
