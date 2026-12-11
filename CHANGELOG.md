@@ -1,13 +1,23 @@
 # Changelog
 
+## 3.4.1
+
+- Detect the signing chain with `eth_chainId` when the HTTP provider receives `network: nil`. Explicit networks still skip discovery. If your node lacks this method, pass the expected network explicitly. For sensitive signing flows, verify the expected chain independently of the RPC endpoint. [#935](https://github.com/web3swift-team/web3swift/pull/935)
+- Include the selected tip in the automatic EIP-1559 fee cap. Preserve manual caps and reject a manual tip above the cap. The estimate can change before inclusion. [#934](https://github.com/web3swift-team/web3swift/pull/934)
+- Decode unsigned nine-field EIP-1559 signing payloads alongside signed transactions. [#933](https://github.com/web3swift-team/web3swift/pull/933)
+- Handle empty and sliced transaction data, reject truncated lengths and trailing RLP items, and limit RLP nesting. HTTP and Infura endpoint validation errors omit credentials. [#936](https://github.com/web3swift-team/web3swift/pull/936)
+
+Install with Swift Package Manager using `.package(url: "https://github.com/web3swift-team/web3swift.git", from: "3.4.1")`. CocoaPods remains at 3.3.4.
+
 ## 3.4.0
 
-- Use Etherscan API V2 for Ethereum mainnet transaction history and distinguish service errors from an empty history. [#924](https://github.com/web3swift-team/web3swift/pull/924)
+- Use Etherscan API V2 for Ethereum mainnet transaction history. Distinguish empty histories from service failures, which now throw `EtherscanTransactionCheckerError.api(message:)`. Update exhaustive switches over this error type. [#924](https://github.com/web3swift-team/web3swift/pull/924)
 - Allow apps to supply an ENS resolver for EIP-681 address arguments. Live ENS tests support a configurable Ethereum mainnet RPC endpoint. [#924](https://github.com/web3swift-team/web3swift/pull/924)
 - Keep public-key buffers alive while libsecp256k1 combines keys. Validate recovery IDs before calling C and handle signatures passed as slices of Swift Data. [#927](https://github.com/web3swift-team/web3swift/pull/927)
 - Update the SwiftPM secp256k1 wrapper to the 0.17 series, which includes Bitcoin Core's fix for a timing side channel in builds with Clang 14 or later. [#928](https://github.com/web3swift-team/web3swift/pull/928)
 - Parse payment and gas quantities as exact integers and reject payment links with invalid or unresolved typed arguments. Strip URLs from Etherscan transport errors to protect API keys. [#929](https://github.com/web3swift-team/web3swift/pull/929)
 - Bound key derivation costs when importing V3 and BIP32 keystores. Files with custom KDF parameters above the limits need an importer that supports those settings. [#930](https://github.com/web3swift-team/web3swift/pull/930)
+- Update the contributor guide for the SwiftPM and Anvil test workflow. [#925](https://github.com/web3swift-team/web3swift/pull/925)
 
 ### WKWebView migration
 
@@ -21,13 +31,15 @@ Install with Swift Package Manager and add the `web3swift` product to your targe
 .package(url: "https://github.com/web3swift-team/web3swift.git", from: "3.4.0")
 ```
 
-The final CocoaPods version is [3.3.4](https://github.com/web3swift-team/web3swift/tree/3.3.4). Projects that also use SolanaSwift 5.0.0 may still encounter a SwiftPM package identity warning and fail when reinstalling from the generated lockfile. [#911](https://github.com/web3swift-team/web3swift/issues/911)
+The final CocoaPods version is [3.3.4](https://github.com/web3swift-team/web3swift/tree/3.3.4). For projects that also use SolanaSwift 5.0.0, use the [verified SwiftPM mirrors workaround](https://github.com/web3swift-team/web3swift/issues/911#issuecomment-7555288736). Commit both `.swiftpm/configuration/mirrors.json` and `Package.resolved` so a clean checkout can fetch the same secp256k1 revision.
 
 [Compare 3.3.4 and 3.4.0](https://github.com/web3swift-team/web3swift/compare/3.3.4...3.4.0)
 
 ## 3.3.4
 
-- Document installation of the final CocoaPods release directly from its Git tag, so it can be used independently of trunk availability. Version 3.3.3 was tagged during release preparation but could not be published to trunk.
+- Document installation of the final CocoaPods release directly from its Git tag, so it can be used independently of trunk availability. Version 3.3.3 was tagged during release preparation but could not be published to trunk. [#923](https://github.com/web3swift-team/web3swift/pull/923)
+
+[Compare 3.3.3 and 3.3.4](https://github.com/web3swift-team/web3swift/compare/3.3.3...3.3.4)
 
 ## 3.3.3
 
@@ -35,8 +47,85 @@ The final CocoaPods version is [3.3.4](https://github.com/web3swift-team/web3swi
 - Fix HTTP response handling for current Xcode SDKs.
 - Fix byte conversions used by CocoaPods builds with current Swift SDKs.
 - Document the BigInt deployment target adjustment required for CocoaPods builds.
-- Validate ABI integer widths and preserve encoding failures and signed values.
-- Remove wallet secret logging from the example app and update deprecated ABI selector calls.
+- Validate ABI integer widths and preserve encoding failures and signed values. [#921](https://github.com/web3swift-team/web3swift/pull/921)
+- Remove wallet secret logging from the example app. [#920](https://github.com/web3swift-team/web3swift/pull/920)
+- Update deprecated ABI selector calls. [#922](https://github.com/web3swift-team/web3swift/pull/922)
+
+[Compare 3.3.2 and 3.3.3](https://github.com/web3swift-team/web3swift/compare/3.3.2...3.3.3)
+
+## [3.3.2](https://github.com/web3swift-team/web3swift/releases/tag/3.3.2) (2025-09-30)
+
+- Update byte conversions for Swift 6.2 compatibility.
+
+## [3.3.1](https://github.com/web3swift-team/web3swift/releases/tag/3.3.1) (2025-08-15)
+
+- Add `Sendable` conformances to several public structs and enums.
+- Add a transaction sending example.
+
+## [3.3.0](https://github.com/web3swift-team/web3swift/releases/tag/3.3.0) (2024-12-28)
+
+- Move secp256k1 to a Swift Package Manager dependency and drop CocoaPods support for this release.
+
+## [3.2.2](https://github.com/web3swift-team/web3swift/releases/tag/3.2.2) (2024-09-29)
+
+- Fix missing C types when building with Xcode 16.
+
+## [3.2.1](https://github.com/web3swift-team/web3swift/releases/tag/3.2.1) (2024-04-02)
+
+- Implement `eth_getLogs` and improve decoding errors.
+- Add EIP-712 typed-data parsing and hashing. Support Portuguese mnemonics and use the selected language when generating BIP-39 phrases.
+
+## [3.2.0](https://github.com/web3swift-team/web3swift/releases/tag/3.2.0) (2023-08-08)
+
+- Add transaction polling and signing without an extra hash. Expose data models and accept mnemonic phrases as arrays.
+- Fix ABI decoding of `Data` slices and improve Sign-In with Ethereum message parsing.
+
+## [3.1.2](https://github.com/web3swift-team/web3swift/releases/tag/3.1.2) (2023-03-03)
+
+- Fix the alternative throwing initializers for the Infura and HTTP providers and update the example wallet.
+
+## [3.1.1](https://github.com/web3swift-team/web3swift/releases/tag/3.1.1) (2023-02-09)
+
+- Extend BIP-44 support and fix CocoaPods integration.
+- Support Boolean values in `convertToData` and prevent a crash when encoding negative values as unsigned integers.
+
+## [3.1.0](https://github.com/web3swift-team/web3swift/releases/tag/3.1.0) (2023-01-21)
+
+- **Breaking API changes.** Review the linked release notes when migrating contract operations, ENS code, or Web3 error handling.
+- Support overloaded contract methods, add BIP-44 support, and expose fee history fields and effective gas prices.
+
+## [3.0.6](https://github.com/web3swift-team/web3swift/releases/tag/3.0.6) (2022-11-10)
+
+- Add the transaction policy resolver, fix dynamic array encoding, and carry transaction calldata into the envelope.
+
+## [3.0.5](https://github.com/web3swift-team/web3swift/releases/tag/3.0.5) (2022-11-03)
+
+- Fix byte-to-hex conversion and add EIP-1559 transaction coverage on Mainnet and Goerli.
+
+## [3.0.4](https://github.com/web3swift-team/web3swift/releases/tag/3.0.4) (2022-10-24)
+
+- Restore CocoaPods support for the 3.0 series.
+
+## [3.0.3](https://github.com/web3swift-team/web3swift/releases/tag/3.0.3) (2022-10-18)
+
+- Fix the range of JSON-RPC error codes.
+
+## [3.0.2](https://github.com/web3swift-team/web3swift/releases/tag/3.0.2) (2022-10-11)
+
+- Support JSON-RPC error objects.
+
+## [3.0.1](https://github.com/web3swift-team/web3swift/releases/tag/3.0.1) (2022-10-05)
+
+- Add EIP-4361 Sign-In with Ethereum parsing and validation. Support arbitrary `EIP712Hashable` models.
+- Fix calldata in read operations and ERC-20 property reads.
+
+## [3.0.0](https://github.com/web3swift-team/web3swift/releases/tag/3.0.0) (2022-09-23)
+
+- **Breaking transaction API changes.** Use `CodableTransaction` to configure legacy, EIP-2930, and EIP-1559 transactions and pass them to read or write operations. The linked release notes include migration examples.
+
+## [2.6.6](https://github.com/web3swift-team/web3swift/releases/tag/2.6.6) (2022-07-19)
+
+- Expose initializers for public structs and add the community support group to the README.
 
 ## [2.6.5](https://github.com/skywinder/web3swift/tree/2.6.5) (2022-05-26)
 

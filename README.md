@@ -69,7 +69,7 @@ Swift Package Manager (SPM) is the supported way to install current and future r
 Once you have your Swift package set up, adding `web3swift` as a dependency is as easy as adding it to the `dependencies` value of your `Package.swift`.
 ```swift
 dependencies: [
-    .package(url: "https://github.com/web3swift-team/web3swift.git", from: "3.4.0")
+    .package(url: "https://github.com/web3swift-team/web3swift.git", from: "3.4.1")
 ]
 ```
 
