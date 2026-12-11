@@ -20,6 +20,6 @@ public final class InfuraProvider: Web3HttpProvider {
         guard let providerURL = URL(string: requestURLstring) else {
             throw Web3Error.inputError(desc: "URL created with token \(token ?? "Default token - \(Constants.infuraToken)") is not a valid URL: \(requestURLstring)")
         }
-        try await super.init(url: providerURL, network: net, keystoreManager: manager)
+        try await super.init(url: providerURL, network: net, keystoreManager: manager, session: URLSession(configuration: .default))
     }
 }
