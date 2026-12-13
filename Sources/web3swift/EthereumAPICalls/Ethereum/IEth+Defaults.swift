@@ -26,10 +26,23 @@ public extension IEth {
     }
 }
 
+// eth_getTransactionReceipt can return an explicit null while the transaction is pending.
+// Keep the result key required and propagate decoding failures for non-null receipts.
+private struct ReceiptResult: APIResultType {
+    let receipt: TransactionReceipt?
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        receipt = container.decodeNil() ? nil : try container.decode(TransactionReceipt.self)
+    }
+}
+
 public extension IEth {
+    /// Returns a receipt with status .notYetProcessed when the node has no receipt yet.
     func transactionReceipt(_ txHash: Data) async throws -> TransactionReceipt {
         let request = APIRequest.getTransactionReceipt(txHash.toHexString().addHexPrefix())
-        return try await APIRequest.sendRequest(with: provider, for: request).result
+        let response: APIResponse<ReceiptResult> = try await APIRequest.sendRequest(with: provider, for: request)
+        return response.result.receipt ?? .notProcessed(transactionHash: txHash)
     }
 }
 

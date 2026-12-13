@@ -21,7 +21,7 @@ public struct TransactionReceipt {
     public var status: TXStatus
     public var logsBloom: EthereumBloomFilter?
 
-    static func notProcessed(transactionHash: Data) -> TransactionReceipt {
+    package static func notProcessed(transactionHash: Data) -> TransactionReceipt {
         TransactionReceipt(transactionHash: transactionHash, blockHash: Data(), blockNumber: 0, transactionIndex: 0, contractAddress: nil, cumulativeGasUsed: 0, gasUsed: 0, effectiveGasPrice: 0, logs: [], status: .notYetProcessed, logsBloom: nil)
     }
 }
