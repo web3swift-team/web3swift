@@ -177,12 +177,12 @@ public struct Utilities {
             return "\(quotient)" + decimalSeparator + remainderPadded
         }
 
-        if fallbackToScientific {
-            return formatToScientificRepresentation(remainderStr, remainder: fullPaddedRemainder, decimals: formattingDecimals, decimalSeparator: decimalSeparator)
-        }
-
         guard quotient == 0 else {
             return "\(quotient)"
+        }
+
+        if fallbackToScientific {
+            return formatToScientificRepresentation(remainderStr, remainder: fullPaddedRemainder, decimals: formattingDecimals, decimalSeparator: decimalSeparator)
         }
 
         return "\(quotient)" + decimalSeparator + remainderPadded
