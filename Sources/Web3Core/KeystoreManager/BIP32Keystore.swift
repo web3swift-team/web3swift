@@ -65,11 +65,7 @@ public class BIP32Keystore: AbstractKeystore {
     public private(set) var addressStorage: PathAddressStorage
 
     public convenience init?(_ jsonString: String) {
-        let lowercaseJSON = jsonString.lowercased()
-        guard let jsonData = lowercaseJSON.data(using: .utf8) else {
-            return nil
-        }
-        self.init(jsonData)
+        self.init(Data(jsonString.utf8))
     }
 
     public init?(_ jsonData: Data) {

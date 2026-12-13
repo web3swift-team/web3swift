@@ -41,11 +41,7 @@ public class EthereumKeystoreV3: AbstractKeystore {
     // --------------
 
     public convenience init?(_ jsonString: String) {
-        let lowercaseJSON = jsonString.lowercased()
-        guard let jsonData = lowercaseJSON.data(using: .utf8) else {
-            return nil
-        }
-        self.init(jsonData)
+        self.init(Data(jsonString.utf8))
     }
 
     public convenience init?(_ jsonData: Data) {
