@@ -5,7 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to fill out this bug report!
+        This report is public. For suspected vulnerabilities, follow the [security policy](https://github.com/web3swift-team/web3swift/security/policy) instead.
+        Remove keys, recovery phrases, passwords, tokens and private RPC URLs from all examples, logs and screenshots.
   - type: textarea
     id: bug-description
     attributes:
@@ -37,16 +38,16 @@ body:
     id: error-thrown
     attributes:
       label: What is the error thrown?
-      description: Please provide the exact error thrown.
+      description: Provide the error message with sensitive data removed.
       placeholder: Web3Error.invalidData("Exact error message")
     validations:
       required: true
   - type: textarea
     id: source-path
     attributes:
-      label: What's the stack trace said?
-      description: Please provide the exact source path.
-      placeholder: Sources/Core/Transaction/CodableTransaction.swift:129 func recoverPublicKey()
+      label: What does the stack trace show?
+      description: Include the relevant source path and line number. Redact personal paths.
+      placeholder: Sources/Web3Core/Transaction/CodableTransaction.swift, line number and method
     validations:
       required: true
   - type: textarea
