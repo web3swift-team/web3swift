@@ -12,6 +12,13 @@ import Web3Core
 
 class NumberFormattingUtilTests: LocalTestCase {
 
+    func testScientificFallbackPreservesNonzeroWholeUnits() {
+        let amount = BigInt("100000000000000000000")
+        XCTAssertEqual(Utilities.formatToPrecision(amount, units: .ether, fallbackToScientific: true), "100")
+        XCTAssertEqual(Utilities.formatToPrecision(amount + 1, units: .ether, fallbackToScientific: true), "100")
+        XCTAssertEqual(Utilities.formatToPrecision(-amount, units: .ether, fallbackToScientific: true), "-100")
+    }
+
     func testNumberFormattingUtil() throws {
         let balance = BigInt("-1000000000000000000")
         let formatted = Utilities.formatToPrecision(balance, units: .ether, formattingDecimals: 4, decimalSeparator: ",")
