@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.4.2
+
+### Transaction receipts
+
+- When a node returns `result: null`, `web3.eth.transactionReceipt(hash)` now returns a receipt with the requested hash and status `.notYetProcessed`. Check the status before using block or gas fields. A missing receipt alone does not establish whether the node knows the transaction. [#941](https://github.com/web3swift-team/web3swift/pull/941)
+- `TransactionPollingTask.wait()` retries after 1 second, then every 5 seconds after 10 seconds of waiting and every 60 seconds after 2 minutes. Previous versions passed these delays as nanoseconds. Polling stops on success, failure, cancellation or an error. Cancel the calling task if your app needs a deadline. RPC errors and missing `result` fields still throw.
+
+### Wallets, addresses and balances
+
+- Importing an `EthereumKeystoreV3` or `BIP32Keystore` from a JSON string now preserves case, including `isHDWallet`, `pathAddressPairs` and mixed-case identifiers. String and UTF-8 data imports use the same decoder. Existing keystores need no migration. [#938](https://github.com/web3swift-team/web3swift/pull/938)
+- `EthereumAddress.toChecksumAddress` returns `nil` for invalid lengths and non-hexadecimal input. Pass the 40 address digits with or without `0x`, excluding payment URI parameters. Decoding an invalid address with `JSONDecoder` now throws a decoding error instead of crashing. Thanks to [karthuszY](https://github.com/karthuszY) for [#865](https://github.com/web3swift-team/web3swift/pull/865), integrated in [#940](https://github.com/web3swift-team/web3swift/pull/940).
+- `Utilities.formatToPrecision` preserves whole units with `fallbackToScientific: true`. For example, 100 ETH now displays as `100` instead of `0e-18`. Tiny amounts can still fall back to scientific notation. [#939](https://github.com/web3swift-team/web3swift/pull/939)
+
+### Integration guidance
+
+- The [SwiftPM quick start](https://github.com/web3swift-team/web3swift/blob/e2c2f5b8694940593e2890ba06f560d80d53780b/README.md#quick-start) covers RPC setup and signing precautions. The [security policy](https://github.com/web3swift-team/web3swift/blob/e2c2f5b8694940593e2890ba06f560d80d53780b/SECURITY.md) explains how to report vulnerabilities privately. [#942](https://github.com/web3swift-team/web3swift/pull/942)
+
+Use Swift Package Manager for this update. The package requirements are unchanged. CocoaPods remains at 3.3.4.
+
 ## 3.4.1
 
 - Detect the signing chain with `eth_chainId` when the HTTP provider receives `network: nil`. Explicit networks still skip discovery. If your node lacks this method, pass the expected network explicitly. For sensitive signing flows, verify the expected chain independently of the RPC endpoint. [#935](https://github.com/web3swift-team/web3swift/pull/935)
