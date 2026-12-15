@@ -23,6 +23,8 @@ public enum ValueResolutionPolicy {
 }
 
 public struct Policies {
+    /// Selects the block tag for eth_getTransactionCount independently of the transaction's callOnBlock.
+    /// Use .exact to provide a nonce without querying the node.
     public let noncePolicy: NoncePolicy
     public let gasLimitPolicy: ValueResolutionPolicy
     public let gasPricePolicy: ValueResolutionPolicy
